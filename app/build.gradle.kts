@@ -20,10 +20,12 @@ android {
         create("release") {
             val signingFile = providers.gradleProperty("SIGNAL_DPC_STORE_FILE").orNull
             val signingPassword = providers.gradleProperty("SIGNAL_DPC_STORE_PASSWORD").orNull
-            storeFile = file(signingFile ?: error("SIGNAL_DPC_STORE_FILE is required for a release build"))
-            storePassword = signingPassword ?: error("SIGNAL_DPC_STORE_PASSWORD is required")
-            keyAlias = providers.gradleProperty("SIGNAL_DPC_KEY_ALIAS").orNull ?: "signal-dpc-release"
-            keyPassword = providers.gradleProperty("SIGNAL_DPC_KEY_PASSWORD").orNull ?: signingPassword
+            if (!signingFile.isNullOrBlank() && !signingPassword.isNullOrBlank()) {
+                storeFile = file(signingFile)
+                storePassword = signingPassword
+                keyAlias = providers.gradleProperty("SIGNAL_DPC_KEY_ALIAS").orNull ?: "signal-dpc-release"
+                keyPassword = providers.gradleProperty("SIGNAL_DPC_KEY_PASSWORD").orNull ?: signingPassword
+            }
         }
     }
 
