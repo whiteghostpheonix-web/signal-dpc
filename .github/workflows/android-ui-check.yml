@@ -2,6 +2,8 @@ name: Validate Signal DPC Android UI build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
