@@ -135,9 +135,19 @@ object ApiClient {
                 val payload = JSONObject(response.body?.string().orEmpty())
                 val schedule = payload.optJSONArray("schedule")
                 val deviceStatus = payload.optString("device_status", "active")
+                val unlockAuthorized = payload.optBoolean("unlock_authorized", false)
                 if (schedule != null) {
-                    ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus)
+                    ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
                     ScheduleEnforcer.enforceFromCache(context)
+                }
+                val allowedApps = payload.optJSONArray("allowed_apps")
+                if (allowedApps != null) {
+                    val packages = ArrayList<String>()
+                    for (index in 0 until allowedApps.length()) {
+                        val packageName = allowedApps.optString(index).trim()
+                        if (packageName.isNotBlank()) packages.add(packageName)
+                    }
+                    KioskController.updateApprovedPackages(context, packages)
                 }
                 true
             }

@@ -2,6 +2,26 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Explicit package visibility for the administrator-approved launcher apps. -->
+    <queries>
+        <!-- Make installed launcher apps visible so admin-approved packages can be discovered dynamically. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.huawei.android.settings" />
+        <package android:name="com.samsung.android.settings" />
+        <package android:name="com.android.dialer" />
+        <package android:name="com.google.android.dialer" />
+        <package android:name="com.android.phone" />
+        <package android:name="com.huawei.contacts" />
+        <package android:name="com.android.contacts" />
+        <package android:name="com.android.providers.contacts" />
+    </queries>
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

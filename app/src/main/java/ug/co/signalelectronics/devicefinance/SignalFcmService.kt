@@ -30,6 +30,20 @@ class SignalFcmService : FirebaseMessagingService() {
             "TEST" -> {
                 Notifier.push(this, "TEST push received", "reason=$reason")
             }
+            "REFRESH_POLICY" -> {
+                val imei = getSharedPreferences("signal_dpc", MODE_PRIVATE).getString("imei", "").orEmpty()
+                if (imei.isNotBlank()) {
+                    Thread {
+                        val refreshed = ApiClient.heartbeat(this@SignalFcmService, imei)
+                        if (refreshed && commandId != null) {
+                            ApiClient.acknowledgeCommand(this@SignalFcmService, imei, commandId)
+                        }
+                        if (refreshed) {
+                            sendBroadcast(Intent(MainActivity.ACTION_REFRESH_APPROVED_APPS).setPackage(packageName))
+                        }
+                    }.start()
+                }
+            }
             else -> {
                 Notifier.push(this, "FCM: unknown action", "action=$action")
             }
