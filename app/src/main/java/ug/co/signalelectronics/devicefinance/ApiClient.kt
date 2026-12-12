@@ -1,6 +1,7 @@
 package ug.co.signalelectronics.devicefinance
 
 import android.content.Context
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import okhttp3.MediaType.Companion.toMediaType
@@ -15,98 +16,133 @@ object ApiClient {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
+        .callTimeout(30, TimeUnit.SECONDS)
         .build()
     private val JSON = "application/json; charset=utf-8".toMediaType()
 
-    private fun deviceToken(context: Context): String? = DeviceCredentialStore.get(context)
+    private fun deviceRequest(context: Context, url: String, imei: String, body: JSONObject): Request? {
+        val token = DpcCredentialStore.load(context) ?: return null
+        return Request.Builder().url(url)
+            .header("Authorization", "Bearer $token")
+            .header("X-Signal-Device", imei)
+            .post(body.toString().toRequestBody(JSON)).build()
+    }
 
-    /** Authenticated device heartbeat. Returns true only after the server accepts the credential. */
-    fun heartbeat(context: Context, imei: String, fcmToken: String? = null): Boolean {
+    /** Exchanges the one-time provisioning credential for a device-specific bearer token. */
+    fun enrollDevice(context: Context, imei: String, enrollmentToken: String): Boolean {
         return try {
-            val token = deviceToken(context) ?: run {
-                Log.w(TAG, "No per-device enrollment credential available")
-                return false
+            val body = JSONObject().apply {
+                put("imei", imei)
+                put("enrollment_token", enrollmentToken)
+                put("dpc_version", BuildConfig.VERSION_NAME)
             }
+            val request = Request.Builder().url("${SignalApp.API_BASE}/dpc/enroll")
+                .post(body.toString().toRequestBody(JSON)).build()
+            client.newCall(request).execute().use { response ->
+                val payload = JSONObject(response.body?.string().orEmpty())
+                val token = payload.optString("device_token")
+                if (!response.isSuccessful || token.isBlank()) {
+                    Log.e(TAG, "enrollDevice failed: HTTP ${response.code}")
+                    return false
+                }
+                DpcCredentialStore.save(context, token)
+                Log.i(TAG, "Device enrollment completed")
+                true
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "enrollDevice failed", e)
+            false
+        }
+    }
+
+    fun registerDevice(context: Context, imei: String, fcmToken: String?): Boolean {
+        return try {
+            val body = JSONObject().apply {
+                put("imei", imei)
+                if (!fcmToken.isNullOrBlank()) put("fcm_token", fcmToken)
+                put("manufacturer", Build.MANUFACTURER)
+                put("model", Build.MODEL)
+                put("sdk", Build.VERSION.SDK_INT)
+                put("dpc_version", BuildConfig.VERSION_NAME)
+            }
+            val request = deviceRequest(context, "${SignalApp.API_BASE}/dpc/register", imei, body)
+                ?: return false
+            client.newCall(request).execute().use { response ->
+                Log.i(TAG, "registerDevice -> ${response.code}")
+                response.isSuccessful
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "registerDevice failed", e)
+            false
+        }
+    }
+
+    fun updateFcmToken(context: Context, imei: String, fcmToken: String): Boolean =
+        registerDevice(context, imei, fcmToken)
+
+    fun acknowledgeCommand(context: Context, imei: String, commandId: Int): Boolean {
+        return try {
+            val body = JSONObject().apply { put("imei", imei); put("command_id", commandId) }
+            val request = deviceRequest(context, "${SignalApp.API_BASE}/dpc/ack", imei, body)
+                ?: return false
+            client.newCall(request).execute().use { response ->
+                Log.i(TAG, "acknowledgeCommand($commandId) -> ${response.code}")
+                response.isSuccessful
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "acknowledgeCommand failed", e)
+            false
+        }
+    }
+
+    fun createPaymentSession(context: Context, imei: String, callback: (String?) -> Unit) {
+        Thread {
+            val result = try {
+                val body = JSONObject().apply { put("imei", imei) }
+                val request = deviceRequest(context, "${SignalApp.API_BASE}/dpc/payment-session", imei, body)
+                    ?: return@Thread callback(null)
+                client.newCall(request).execute().use { response ->
+                    val payload = JSONObject(response.body?.string().orEmpty())
+                    if (response.isSuccessful) {
+                        val candidate = payload.optString("payment_url")
+                        val uri = Uri.parse(candidate)
+                        candidate.takeIf {
+                            uri.scheme == "https" && uri.host == "device-finance-api.whiteghostpheonix.workers.dev" && uri.path == "/pay"
+                        }
+                    } else null
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "createPaymentSession failed", e)
+                null
+            }
+            callback(result)
+        }.start()
+    }
+
+    fun heartbeat(context: Context, imei: String): Boolean {
+        return try {
             val body = JSONObject().apply {
                 put("imei", imei)
                 put("model", Build.MODEL)
                 put("manufacturer", Build.MANUFACTURER)
                 put("sdk", Build.VERSION.SDK_INT)
                 put("dpc_version", BuildConfig.VERSION_NAME)
-                if (!fcmToken.isNullOrBlank()) put("fcm_token", fcmToken)
-            }.toString().toRequestBody(JSON)
-            val req = Request.Builder()
-                .url("${SignalApp.API_BASE}/api/device/heartbeat")
-                .header("Authorization", "Bearer $token")
-                .post(body)
-                .build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) {
-                    Log.w(TAG, "heartbeat rejected: ${resp.code}")
-                    return@use false
-                }
-                val json = JSONObject(resp.body?.string() ?: return@use false)
-                val prefs = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
-                val schedule = json.optJSONArray("schedule")
-                val status = json.optString("device_status", "active")
-                prefs.edit()
-                    .putString("server_device_status", status)
-                    .putBoolean("unlock_authorized", json.optBoolean("unlock_authorized", false))
-                    .putLong("outstanding_balance_ugx", json.optLong("outstanding_balance_ugx", 0L))
-                    .putString("next_due_date", json.optString("next_due_date", ""))
-                    .putLong("next_due_amount_ugx", json.optLong("next_due_amount_ugx", 0L))
-                    .putString("allowed_apps", json.optJSONArray("allowed_apps")?.toString() ?: "[]")
-                    .putString("payment_history", json.optJSONArray("payment_history")?.toString() ?: "[]")
-                    .putString("security_config", json.optJSONObject("security_config")?.toString() ?: "{}")
-                    .putString("update_manifest", json.optJSONObject("update")?.toString() ?: "{}")
-                    .apply()
+            }
+            val request = deviceRequest(context, "${SignalApp.API_BASE}/dpc/heartbeat", imei, body)
+                ?: return false
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use false
+                val payload = JSONObject(response.body?.string().orEmpty())
+                val schedule = payload.optJSONArray("schedule")
+                val deviceStatus = payload.optString("device_status", "active")
                 if (schedule != null) {
-                    ScheduleEnforcer.cacheSchedule(context, schedule.toString(), status)
+                    ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus)
                     ScheduleEnforcer.enforceFromCache(context)
                 }
-                Log.i(TAG, "Heartbeat accepted; device_status=$status")
                 true
             }
         } catch (e: Exception) {
             Log.e(TAG, "heartbeat failed", e)
-            false
-        }
-    }
-
-    fun createPaymentSession(context: Context): String? {
-        return try {
-            val token = deviceToken(context) ?: return null
-            val req = Request.Builder()
-                .url("${SignalApp.API_BASE}/api/device/payment-session")
-                .header("Authorization", "Bearer $token")
-                .post("{}".toRequestBody(JSON))
-                .build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                JSONObject(resp.body?.string() ?: return@use null).optString("session_token").takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "createPaymentSession failed", e)
-            null
-        }
-    }
-
-    fun updateFcmToken(context: Context, imei: String, fcmToken: String): Boolean =
-        heartbeat(context, imei, fcmToken)
-
-    /** Acknowledge only a command belonging to this authenticated device. */
-    fun acknowledgeCommand(context: Context, commandId: Int): Boolean {
-        return try {
-            val token = deviceToken(context) ?: return false
-            val body = JSONObject().put("command_id", commandId).toString().toRequestBody(JSON)
-            val req = Request.Builder()
-                .url("${SignalApp.API_BASE}/api/device/ack")
-                .header("Authorization", "Bearer $token")
-                .post(body)
-                .build()
-            client.newCall(req).execute().use { it.isSuccessful }
-        } catch (e: Exception) {
-            Log.e(TAG, "acknowledgeCommand($commandId) failed", e)
             false
         }
     }
