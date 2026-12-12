@@ -1,7 +1,9 @@
 package ug.co.signalelectronics.devicefinance
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,12 +14,25 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "SignalDPC.Main"
         private const val SUPPORT_NUMBER = "+256706352822"
+        const val ACTION_REFRESH_APPROVED_APPS = "ug.co.signalelectronics.devicefinance.REFRESH_APPROVED_APPS"
+    }
+
+    private val approvedAppsRefreshReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            refreshApprovedApps()
+        }
+    }
+
+    private fun refreshApprovedApps() {
+        try { ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid)) }
+        catch (e: Exception) { Log.w(TAG, "Approved app launcher refresh failed", e) }
     }
 
     private var isLocked = false
@@ -26,6 +41,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        ContextCompat.registerReceiver(
+            this,
+            approvedAppsRefreshReceiver,
+            IntentFilter(ACTION_REFRESH_APPROVED_APPS),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         isLocked = intent.getBooleanExtra("locked", false)
             || getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("was_locked", false)
@@ -93,6 +114,11 @@ class MainActivity : AppCompatActivity() {
         initialize()
     }
 
+    override fun onDestroy() {
+        try { unregisterReceiver(approvedAppsRefreshReceiver) } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
     override fun onBackPressed() {
         if (isLocked) return
         @Suppress("DEPRECATION")
@@ -108,7 +134,10 @@ class MainActivity : AppCompatActivity() {
             try { KioskController.startLockTask(this) } catch (_: Exception) {}
         }
         if (currentImei.isNotBlank() && DpcCredentialStore.load(this) != null) {
-            Thread { ApiClient.heartbeat(this@MainActivity, currentImei) }.start()
+            Thread {
+                ApiClient.heartbeat(this@MainActivity, currentImei)
+                runOnUiThread { refreshApprovedApps() }
+            }.start()
         }
     }
 
@@ -147,6 +176,7 @@ class MainActivity : AppCompatActivity() {
                     if (authenticated) {
                         ApiClient.registerDevice(this@MainActivity, effectiveImei, fcmToken)
                         ApiClient.heartbeat(this@MainActivity, effectiveImei)
+                        runOnUiThread { refreshApprovedApps() }
                     } else {
                         Log.e(TAG, "Device enrollment/authentication is incomplete; request a fresh admin QR code")
                     }
