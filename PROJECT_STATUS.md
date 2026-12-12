@@ -11,6 +11,13 @@ Last updated: 2026-12-13
 - Android release workflow: `.github/workflows/android-apk.yml`
 - GitHub repository: `whiteghostpheonix-web/signal-dpc`
 
+## Current implementation status
+- Customer-facing Android UI refresh is merged into `main` (PR #3).
+- Debug Android build validation passed on the updated source; this is a compile validation only, not a production-signed release.
+- App version is now 0.2.7 / versionCode 27.
+- No v0.2.7 production APK has been published yet.
+- Production API currently still advertises / defaults to v0.2.6 for latest-version metadata and enrollment QR APK selection. Coordinate that update against the current active API source before triggering the production release.
+
 ## Active work: customer-facing Android app only
 The current task is a visual redesign of the customer-facing Android DPC app. It must be modern, image-led, polished, and vertically scrollable. This does not authorize redesigning the admin dashboard, super-admin portal, or retailer portal.
 
