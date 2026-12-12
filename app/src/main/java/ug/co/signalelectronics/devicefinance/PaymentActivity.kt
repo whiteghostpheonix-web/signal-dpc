@@ -1,16 +1,16 @@
 package ug.co.signalelectronics.devicefinance
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.net.Uri
 import android.util.Log
 import android.view.View
+import android.webkit.WebResourceRequest
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.WebResourceRequest
 import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class PaymentActivity : AppCompatActivity() {
@@ -23,49 +23,50 @@ class PaymentActivity : AppCompatActivity() {
 
         val progress = findViewById<ProgressBar>(R.id.paymentProgress)
         val webView = findViewById<WebView>(R.id.paymentWebView)
-
-        val imei = intent.getStringExtra("imei") ?: ""
+        val imei = intent.getStringExtra("imei")?.trim().orEmpty()
+        if (imei.isBlank()) {
+            Toast.makeText(this, "Device identity is not ready. Reopen the app.", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
 
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                if (url?.startsWith("signaldpc://payment-return") == true) {
-                    startActivity(Intent(this@PaymentActivity, MainActivity::class.java).apply {
-                        data = Uri.parse(url)
-                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    })
-                    finish()
-                    return true
-                }
-                return false
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = false
+        webView.settings.javaScriptCanOpenWindowsAutomatically = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        webView.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun onConfirmed() {
+                runOnUiThread { UpdateChecker.checkAndUpdate(applicationContext) }
             }
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
-                shouldOverrideUrlLoading(view, request?.url?.toString())
-
+        }, "SignalDpcPayment")
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val uri = request?.url ?: return true
+                return uri.scheme != "https" || uri.host != "device-finance-api.whiteghostpheonix.workers.dev"
+            }
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 progress.visibility = View.VISIBLE
             }
             override fun onPageFinished(view: WebView?, url: String?) {
                 progress.visibility = View.GONE
-                Log.i(TAG, "Page loaded: $url")
+                Log.i(TAG, "Payment page loaded on approved Finance API host")
             }
         }
 
         progress.visibility = View.VISIBLE
-        Thread {
-            val session = ApiClient.createPaymentSession(this@PaymentActivity)
+        ApiClient.createPaymentSession(this, imei) { paymentUrl ->
             runOnUiThread {
-                if (session.isNullOrBlank()) {
-                    progress.visibility = View.GONE
-                    android.widget.Toast.makeText(this@PaymentActivity, "Unable to open secure checkout. Please reconnect and try again.", android.widget.Toast.LENGTH_LONG).show()
+                progress.visibility = View.GONE
+                if (paymentUrl == null) {
+                    Toast.makeText(this, "Could not securely open payment. Check internet and try again.", Toast.LENGTH_LONG).show()
                     finish()
                 } else {
-                    val url = "${SignalApp.API_BASE}/pay?session=${Uri.encode(session)}"
-                    Log.i(TAG, "Opening authenticated checkout session")
-                    webView.loadUrl(url)
+                    webView.loadUrl(paymentUrl)
                 }
             }
-        }.start()
+        }
     }
 }
