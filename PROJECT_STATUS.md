@@ -3,8 +3,8 @@
 Last updated: 2026-12-13
 
 ## Current production baseline
+- Latest published production release: v0.2.7 (versionCode 27). The previously installed device baseline was v0.2.6; verify the update on real devices.
 - Android package: `ug.co.signalelectronics.devicefinance`
-- Installed production release: v0.2.6 (versionCode 26)
 - Production signing identity must remain unchanged:
   `03422e905b1781c534301a4bdb20983ce8641fa8f0b6502684cebfc4d4cc7570`
 - APK delivery: Cloudflare R2 bucket `signal-dpc-apk`, served by the production Device Finance API.
@@ -13,10 +13,12 @@ Last updated: 2026-12-13
 
 ## Current implementation status
 - Customer-facing Android UI refresh is merged into `main` (PR #3).
-- Debug Android build validation passed on the updated source; this is a compile validation only, not a production-signed release.
-- App version is now 0.2.7 / versionCode 27.
-- No v0.2.7 production APK has been published yet.
-- Production API currently still advertises / defaults to v0.2.6 for latest-version metadata and enrollment QR APK selection. Coordinate that update against the current active API source before triggering the production release.
+- Debug Android build validation passed before release.
+- Production v0.2.7 / versionCode 27 was built and published successfully in workflow run 49035080288.
+- The original production signing certificate was verified: 03422e905b1781c534301a4bdb20983ce8641fa8f0b6502684cebfc4d4cc7570.
+- Production R2 object: signal-dpc-v0.2.7.apk (6,035,186 bytes).
+- Production API latest metadata now reports v0.2.7 / code 27 and its SHA-256 matches the downloaded APK. The DPC_APK_KEY binding and enrollment QR APK selection now point to v0.2.7.
+- API source change is recorded in PR #4, merged to feature/additive-admin-approvals-commissions (merge commit 9396d4b906adfdea809024f5847b5d0458c88469).
 
 ## Active work: customer-facing Android app only
 The current task is a visual redesign of the customer-facing Android DPC app. It must be modern, image-led, polished, and vertically scrollable. This does not authorize redesigning the admin dashboard, super-admin portal, or retailer portal.
@@ -45,13 +47,11 @@ Design direction:
 - Never label a build successful until production download and signature verification pass.
 
 ## Remaining work
-1. Finish and review the modern customer-app UI and bundled illustration assets.
-2. Build the next signed release using the original keystore.
-3. Update only the production API's APK version metadata / QR APK pointer to the verified new artifact; preserve all other API behavior.
-4. Verify install-over-update from v0.2.6 on a real Android device.
-5. Verify first launch, enrollment, device-owner state, heartbeat, app allowlist, payment session, support action, lock state, and screen scrolling on real devices.
-6. Record any device-specific issues and fix them additively.
-7. Separately, the wider Signal/UpTo DPC system still requires its existing finance workflows, ROHOPay production integration, payment/installment reconciliation, admin-controlled plans, commissions, organization roles, and accurate ID/IMEI scanning. These are not part of this Android UI-only change and must not be removed or silently treated as complete.
+1. Install/update v0.2.7 over v0.2.6 on a real Android device and confirm the package signature permits the update.
+2. Verify first launch, enrollment QR flow, device-owner state, heartbeat, app allowlist, payment session, support action, lock state, and vertical scrolling on real devices.
+3. Exercise enrollment QR generation with an authorized admin session and confirm its checksum matches the published v0.2.7 APK.
+4. Record any device-specific issues and fix them additively.
+5. Separately, the wider Signal/UpTo DPC system still requires its existing finance workflows, ROHOPay production integration, payment/installment reconciliation, admin-controlled plans, commissions, organization roles, and accurate ID/IMEI scanning. These are not part of this Android UI-only change and must not be removed or silently treated as complete.
 
 ## Change discipline
 - Additive changes only. Do not restore old commits, replace working portals, remove existing forms, or rewrite unrelated API/payment/authentication flows.
