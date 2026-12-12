@@ -16,11 +16,17 @@ object ScheduleEnforcer {
     /**
      * Store the schedule from the heartbeat response.
      */
-    fun cacheSchedule(context: Context, scheduleJson: String, deviceStatus: String) {
+    fun cacheSchedule(
+        context: Context,
+        scheduleJson: String,
+        deviceStatus: String,
+        unlockAuthorized: Boolean = false
+    ) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SCHEDULE, scheduleJson)
             .putString("cached_device_status", deviceStatus)
+            .putBoolean("unlock_authorized", unlockAuthorized)
             .apply()
     }
 
