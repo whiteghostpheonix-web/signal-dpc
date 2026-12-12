@@ -6,8 +6,8 @@
         <item name="colorSecondary">#1455C0</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor" tools:targetApi="l">#F3F6FB</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#F3F6FC</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowBackground">#F3F6FB</item>
+        <item name="android:windowBackground">#F3F6FC</item>
     </style>
 </resources>
