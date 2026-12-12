@@ -16,8 +16,28 @@ android {
         versionName = "0.2.6"
     }
 
+    val releaseSigningFile = providers.gradleProperty("SIGNAL_DPC_STORE_FILE").orNull
+    val releaseSigningPassword = providers.gradleProperty("SIGNAL_DPC_STORE_PASSWORD").orNull
+        ?: providers.gradleProperty("SIGNAL_DPC_STORE_PASSWORD_FILE").orNull?.let { file(it).readText().trim() }
+    val releaseKeyAlias = providers.gradleProperty("SIGNAL_DPC_KEY_ALIAS").orNull ?: "signal-dpc-release"
+    val releaseKeyPassword = providers.gradleProperty("SIGNAL_DPC_KEY_PASSWORD").orNull ?: releaseSigningPassword
+
+    signingConfigs {
+        if (!releaseSigningFile.isNullOrBlank() && !releaseSigningPassword.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseSigningFile)
+                storePassword = releaseSigningPassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (!releaseSigningFile.isNullOrBlank() && !releaseSigningPassword.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
