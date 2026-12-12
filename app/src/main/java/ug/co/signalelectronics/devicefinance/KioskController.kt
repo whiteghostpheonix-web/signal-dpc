@@ -41,13 +41,66 @@ object KioskController {
 
     fun displayWhitelist(): List<String> = listOf("Signal Electronics", "WhatsApp", "WhatsApp Business", "Phone", "Contacts", "Settings")
 
-    /** Exact package allowlist used by both kiosk enforcement and the customer launcher. */
-    fun approvedPackages(): List<String> = WHITELIST.toList()
+    private val MANDATORY_SYSTEM_PACKAGES = listOf(
+        "com.android.settings",
+        "com.huawei.android.settings",
+        "com.samsung.android.settings",
+        "com.android.dialer",
+        "com.google.android.dialer",
+        "com.android.phone",
+        "com.huawei.contacts",
+        "com.android.contacts"
+    )
+    private const val APPROVED_APPS_PREF = "approved_app_packages"
+
+    /** Effective approved apps shared by kiosk enforcement and the customer launcher. */
+    fun approvedPackages(ctx: Context): List<String> {
+        val prefs = ctx.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
+        val selected = if (prefs.contains(APPROVED_APPS_PREF)) {
+            prefs.getStringSet(APPROVED_APPS_PREF, emptySet())?.toList().orEmpty()
+        } else {
+            WHITELIST
+        }
+        return (selected + MANDATORY_SYSTEM_PACKAGES).distinct()
+    }
+
+    /** Save the server-authoritative allowlist and apply it immediately on managed devices. */
+    fun updateApprovedPackages(ctx: Context, packages: List<String>) {
+        val safePackages = packages.asSequence()
+            .map { it.trim() }
+            .filter { it.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")) }
+            .distinct()
+            .take(30)
+            .toSet()
+        val prefs = ctx.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
+        val previous = prefs.getStringSet(APPROVED_APPS_PREF, emptySet())?.toSet().orEmpty()
+        if (prefs.contains(APPROVED_APPS_PREF) && previous == safePackages) return
+        prefs.edit().putStringSet(APPROVED_APPS_PREF, safePackages).apply()
+        if (isDeviceOwner(ctx)) {
+            try {
+                dpm(ctx).setLockTaskPackages(admin(ctx), kioskPackages(ctx))
+                Log.i(TAG, "Applied " + safePackages.size + " server-approved app packages")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to apply server-approved app packages", e)
+            }
+        }
+    }
 
     fun kioskPackages(ctx: Context): Array<String> {
-        // Our app + whitelisted
-        return (listOf(ctx.packageName) + WHITELIST).toTypedArray()
+        // Keep Signal and essential system functions available; optional apps follow the admin allowlist.
+        return (listOf(ctx.packageName) + approvedPackages(ctx).filter { isInstalled(ctx, it) })
+            .distinct()
+            .toTypedArray()
     }
+
+    @Suppress("DEPRECATION")
+    private fun isInstalled(ctx: Context, packageName: String): Boolean =
+        try {
+            ctx.packageManager.getApplicationInfo(packageName, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
 
     private val RESTRICTIONS = listOf(
         UserManager.DISALLOW_FACTORY_RESET,
