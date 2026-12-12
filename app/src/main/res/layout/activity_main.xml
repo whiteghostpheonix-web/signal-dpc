@@ -4,7 +4,7 @@
     android:id="@+id/dashboardScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F7FC"
+    android:background="#0B0D0B"
     android:fillViewport="true"
     android:clipToPadding="false"
     android:overScrollMode="never">
@@ -43,7 +43,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="SIGNAL ELECTRONICS"
-                    android:textColor="#102544"
+                    android:textColor="#FFFFFF"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.045" />
@@ -52,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="YOUR DEVICE CARE HUB"
-                    android:textColor="#71809A"
+                    android:textColor="#B9BDB5"
                     android:textSize="10sp"
                     android:letterSpacing="0.12" />
             </LinearLayout>
@@ -65,7 +65,7 @@
                 android:paddingTop="7dp"
                 android:paddingBottom="7dp"
                 android:text="●  SECURE"
-                android:textColor="#16794B"
+                android:textColor="#65D68B"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -75,7 +75,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="18dp"
-            app:cardBackgroundColor="#102544"
+            app:cardBackgroundColor="#171A17"
             app:cardCornerRadius="28dp"
             app:cardElevation="4dp"
             app:strokeWidth="0dp">
@@ -121,7 +121,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
                         android:text="Manage payments, device access and support in one simple place."
-                        android:textColor="#DCE8FF"
+                        android:textColor="#F3F3F0"
                         android:textSize="12sp"
                         android:lineSpacingExtra="3dp" />
                 </LinearLayout>
@@ -139,10 +139,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="#171A17"
             app:cardCornerRadius="24dp"
             app:cardElevation="1dp"
-            app:strokeColor="#E6ECF5"
+            app:strokeColor="#343832"
             app:strokeWidth="1dp">
             <LinearLayout
                 android:layout_width="match_parent"
@@ -159,7 +159,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="DEVICE OVERVIEW"
-                        android:textColor="#71809A"
+                        android:textColor="#B9BDB5"
                         android:textSize="10sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.12" />
@@ -175,7 +175,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="11dp"
                     android:text="Device Protected"
-                    android:textColor="#102544"
+                    android:textColor="#FFFFFF"
                     android:textSize="23sp"
                     android:textStyle="bold" />
                 <TextView
@@ -184,7 +184,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Connecting securely to Signal Electronics…"
-                    android:textColor="#5F6F88"
+                    android:textColor="#C4C7C0"
                     android:textSize="14sp"
                     android:lineSpacingExtra="4dp" />
             </LinearLayout>
@@ -197,7 +197,7 @@
             android:layout_marginStart="2dp"
             android:layout_marginBottom="10dp"
             android:text="YOUR DEVICE SERVICES"
-            android:textColor="#102544"
+            android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
             android:letterSpacing="0.06" />
@@ -211,7 +211,7 @@
                 android:layout_height="112dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="7dp"
-                app:cardBackgroundColor="#EAF1FF"
+                app:cardBackgroundColor="#242722"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -231,7 +231,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
                         android:text="Easy payments"
-                        android:textColor="#173B72"
+                        android:textColor="#FF9A24"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                     <TextView
@@ -239,7 +239,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Secure checkout"
-                        android:textColor="#617796"
+                        android:textColor="#C3C6BE"
                         android:textSize="10sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -249,7 +249,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="7dp"
                 android:layout_marginEnd="7dp"
-                app:cardBackgroundColor="#E8F7F1"
+                app:cardBackgroundColor="#173D2A"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -269,7 +269,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
                         android:text="Device care"
-                        android:textColor="#155B43"
+                        android:textColor="#65D68B"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                     <TextView
@@ -277,7 +277,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Managed protection"
-                        android:textColor="#5B8878"
+                        android:textColor="#B0C5B6"
                         android:textSize="10sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -286,7 +286,7 @@
                 android:layout_height="112dp"
                 android:layout_weight="1"
                 android:layout_marginStart="7dp"
-                app:cardBackgroundColor="#FFF2E8"
+                app:cardBackgroundColor="#3B2817"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -306,7 +306,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="9dp"
                         android:text="Live support"
-                        android:textColor="#85461F"
+                        android:textColor="#FFAD55"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                     <TextView
@@ -314,7 +314,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="We are here to help"
-                        android:textColor="#98765D"
+                        android:textColor="#D3B79C"
                         android:textSize="10sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -325,10 +325,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="#171A17"
             app:cardCornerRadius="24dp"
             app:cardElevation="1dp"
-            app:strokeColor="#E6ECF5"
+            app:strokeColor="#343832"
             app:strokeWidth="1dp">
             <LinearLayout
                 android:layout_width="match_parent"
@@ -339,7 +339,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="APP ACCESS"
-                    android:textColor="#1C56B7"
+                    android:textColor="#FF941A"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.12" />
@@ -348,7 +348,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Apps available on your device"
-                    android:textColor="#102544"
+                    android:textColor="#FFFFFF"
                     android:textSize="17sp"
                     android:textStyle="bold" />
                 <TextView
@@ -358,14 +358,21 @@
                     android:layout_marginTop="11dp"
                     android:lineSpacingExtra="5dp"
                     android:text="Signal Electronics  •  WhatsApp  •  Phone  •  Contacts  •  Settings"
-                    android:textColor="#52647C"
+                    android:textColor="#D0D2CB"
                     android:textSize="13sp" />
+                <GridLayout
+                    android:id="@+id/approvedAppsGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:columnCount="3"
+                    android:orientation="horizontal" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="9dp"
                     android:text="Access is managed securely by your device administrator."
-                    android:textColor="#8A97AA"
+                    android:textColor="#9DA198"
                     android:textSize="11sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -375,10 +382,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="#171A17"
             app:cardCornerRadius="24dp"
             app:cardElevation="1dp"
-            app:strokeColor="#E6ECF5"
+            app:strokeColor="#343832"
             app:strokeWidth="1dp">
             <LinearLayout
                 android:layout_width="match_parent"
@@ -389,7 +396,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="PAYMENT &amp; SUPPORT"
-                    android:textColor="#1C56B7"
+                    android:textColor="#FF941A"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.12" />
@@ -398,7 +405,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Stay up to date"
-                    android:textColor="#102544"
+                    android:textColor="#FFFFFF"
                     android:textSize="17sp"
                     android:textStyle="bold" />
                 <Button
@@ -411,7 +418,7 @@
                     android:elevation="2dp"
                     android:text="Make a payment"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#101010"
                     android:textSize="16sp"
                     android:textStyle="bold" />
                 <Button
@@ -423,7 +430,7 @@
                     android:backgroundTint="@null"
                     android:text="Contact support  ·  +256 706 352 822"
                     android:textAllCaps="false"
-                    android:textColor="#1C56B7"
+                    android:textColor="#FF941A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
                 <Button
@@ -442,7 +449,7 @@
             android:gravity="center"
             android:padding="12dp"
             android:text="SECURE DEVICE MANAGEMENT BY SIGNAL ELECTRONICS"
-            android:textColor="#8A97AA"
+            android:textColor="#9DA198"
             android:textSize="9sp"
             android:letterSpacing="0.09" />
     </LinearLayout>

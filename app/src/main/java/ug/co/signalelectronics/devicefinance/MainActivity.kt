@@ -36,7 +36,8 @@ class MainActivity : AppCompatActivity() {
         val payBtn = findViewById<Button>(R.id.payButton)
         val supportBtn = findViewById<Button>(R.id.supportButton)
         val actionBtn = findViewById<Button>(R.id.actionButton)
-        findViewById<TextView>(R.id.whitelistApps).text = KioskController.displayWhitelist().joinToString("   •   ")
+        findViewById<TextView>(R.id.whitelistApps).text = "Tap an app to open it. Only apps approved for this device are shown."
+        ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
         if (isLocked) {
             title.text = "Device Locked"
@@ -100,6 +101,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        try { ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid)) } catch (_: Exception) {}
         // Enforce cached schedule on every app open — works offline
         try { ScheduleEnforcer.enforceFromCache(this) } catch (_: Exception) {}
         if (isLocked) {
