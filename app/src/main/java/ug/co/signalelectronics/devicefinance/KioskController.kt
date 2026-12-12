@@ -57,7 +57,7 @@ object KioskController {
     fun approvedPackages(ctx: Context): List<String> {
         val prefs = ctx.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
         val selected = if (prefs.contains(APPROVED_APPS_PREF)) {
-            prefs.getStringSet(APPROVED_APPS_PREF, emptySet())?.toList().orEmpty()
+            prefs.getStringSet(APPROVED_APPS_PREF, mutableSetOf())?.toList().orEmpty()
         } else {
             WHITELIST
         }
