@@ -63,21 +63,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.whitelistApps).text = "Only apps approved for this device are shown."
         ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
-        // Green indicates active/paid access; red indicates a server-enforced device lock.
-        if (isLocked) {
-            badge.text = "● LOCKED"
-            badge.setTextColor(android.graphics.Color.WHITE)
-            badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 35, 45))
-            message.text = getString(R.string.lock_message) + if (reason.isNotEmpty()) "\n$reason" else ""
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
-            KioskController.startLockTask(this)
-        } else {
-            badge.text = "● PAID"
-            badge.setTextColor(android.graphics.Color.WHITE)
-            badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(35, 145, 78))
-            message.text = "Your device is active and connected to Signal Electronics."
-            try { KioskController.stopLockTask(this) } catch (_: Exception) {}
-        }
+        renderDeviceStatus(reason)
 
         findViewById<Button>(R.id.themeButton).setOnClickListener {
             val currentlyDark = getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("dark_mode", true)
@@ -115,6 +101,41 @@ class MainActivity : AppCompatActivity() {
         initialize()
     }
 
+
+    /** Render the compact badge from the last authenticated server heartbeat, not a guessed local date. */
+    private fun renderDeviceStatus(reason: String = "") {
+        val prefs = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+        val serverStatus = prefs.getString("cached_device_status", "unknown") ?: "unknown"
+        val unlockAuthorized = prefs.getBoolean("unlock_authorized", false)
+        val cachedLocked = prefs.getBoolean("was_locked", false)
+        isLocked = isLocked || cachedLocked || (serverStatus != "unknown" && (serverStatus != "active" || !unlockAuthorized))
+
+        val badge = findViewById<TextView>(R.id.deviceStateBadge)
+        val message = findViewById<TextView>(R.id.statusMessage)
+        badge.setTextColor(android.graphics.Color.WHITE)
+        when {
+            isLocked -> {
+                badge.text = "● LOCKED"
+                badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 35, 45))
+                message.text = getString(R.string.lock_message) + if (reason.isNotEmpty()) "\n$reason" else ""
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+                try { KioskController.startLockTask(this) } catch (_: Exception) {}
+            }
+            serverStatus == "active" && unlockAuthorized -> {
+                isLocked = false
+                badge.text = "● PAID"
+                badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(35, 145, 78))
+                message.text = "Payments are up to date. Your device is active."
+                try { KioskController.stopLockTask(this) } catch (_: Exception) {}
+            }
+            else -> {
+                badge.text = "● CHECKING"
+                badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.DKGRAY)
+                message.text = "Checking your payment and device status securely…"
+            }
+        }
+    }
+
     override fun onDestroy() {
         try { unregisterReceiver(approvedAppsRefreshReceiver) } catch (_: Exception) {}
         super.onDestroy()
@@ -131,13 +152,14 @@ class MainActivity : AppCompatActivity() {
         try { ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid)) } catch (_: Exception) {}
         // Enforce cached schedule on every app open — works offline
         try { ScheduleEnforcer.enforceFromCache(this) } catch (_: Exception) {}
+        renderDeviceStatus()
         if (isLocked) {
             try { KioskController.startLockTask(this) } catch (_: Exception) {}
         }
         if (currentImei.isNotBlank() && DpcCredentialStore.load(this) != null) {
             Thread {
                 ApiClient.heartbeat(this@MainActivity, currentImei)
-                runOnUiThread { refreshApprovedApps() }
+                runOnUiThread { refreshApprovedApps(); renderDeviceStatus() }
             }.start()
         }
     }
