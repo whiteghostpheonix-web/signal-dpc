@@ -10,98 +10,70 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.google.android.material.card.MaterialCardView
 
-/** Renders only installed, launchable packages that the DPC has actually allowlisted. */
+/** Shows only installed packages explicitly approved by the DPC policy. */
 object ApprovedAppLauncher {
     private data class Entry(val label: String, val icon: android.graphics.drawable.Drawable, val intent: Intent)
 
     fun populate(context: Context, grid: GridLayout) {
         grid.removeAllViews()
-        grid.columnCount = 3
+        grid.columnCount = 4
         val packageManager = context.packageManager
-        val packages = (listOf(context.packageName) + KioskController.approvedPackages(context)).distinct()
+        val packages = (listOf(context.packageName) + KioskController.approvedPackages()).distinct()
         val entries = packages.mapNotNull { packageName ->
             try {
                 val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return@mapNotNull null
                 val appInfo = packageManager.getApplicationInfo(packageName, 0)
-                Entry(
-                    packageManager.getApplicationLabel(appInfo).toString(),
-                    packageManager.getApplicationIcon(appInfo),
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            } catch (_: Exception) {
-                null
-            }
+                Entry(packageManager.getApplicationLabel(appInfo).toString(), packageManager.getApplicationIcon(appInfo), launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) { null }
         }
-
         if (entries.isEmpty()) {
             val empty = TextView(context).apply {
-                text = "No approved apps are currently installed on this device."
-                setTextColor(Color.LTGRAY)
-                textSize = 13f
+                text = "No approved apps are currently installed."
+                setTextColor(if (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES) Color.LTGRAY else Color.DKGRAY)
+                textSize = 12f
                 gravity = Gravity.CENTER
-                setPadding(dp(context, 12), dp(context, 18), dp(context, 12), dp(context, 18))
+                setPadding(dp(context, 8), dp(context, 16), dp(context, 8), dp(context, 16))
             }
             grid.addView(empty, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             return
         }
-
         entries.forEach { entry ->
-            val card = MaterialCardView(context).apply {
-                radius = dp(context, 18).toFloat()
-                cardElevation = dp(context, 1).toFloat()
-                setCardBackgroundColor(Color.rgb(35, 38, 34))
-                strokeColor = Color.rgb(65, 68, 60)
-                strokeWidth = dp(context, 1)
+            val item = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
                 isClickable = true
                 isFocusable = true
                 contentDescription = "Open ${entry.label}, approved app"
-                setOnClickListener {
-                    try {
-                        context.startActivity(entry.intent)
-                    } catch (_: Exception) {
-                        // An app can be removed between drawing the launcher and tapping it.
-                    }
-                }
-            }
-
-            val content = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(context, 8), dp(context, 12), dp(context, 8), dp(context, 10))
+                setPadding(dp(context, 3), dp(context, 7), dp(context, 3), dp(context, 7))
+                setOnClickListener { try { context.startActivity(entry.intent) } catch (_: Exception) { } }
             }
             val icon = ImageView(context).apply {
                 setImageDrawable(entry.icon)
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = null
             }
-            content.addView(icon, LinearLayout.LayoutParams(dp(context, 42), dp(context, 42)))
+            item.addView(icon, LinearLayout.LayoutParams(dp(context, 42), dp(context, 42)))
+            val dark = context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
             val label = TextView(context).apply {
                 text = entry.label
-                setTextColor(Color.WHITE)
-                textSize = 12f
-                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(if (dark) Color.WHITE else Color.rgb(35, 30, 31))
+                textSize = 10.5f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
                 gravity = Gravity.CENTER
-                maxLines = 2
+                maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
-                setPadding(0, dp(context, 7), 0, 0)
+                setPadding(0, dp(context, 5), 0, 0)
             }
-            content.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            card.addView(content)
-
-            val params = GridLayout.LayoutParams(
-                GridLayout.spec(GridLayout.UNDEFINED),
-                GridLayout.spec(GridLayout.UNDEFINED, 1f)
-            ).apply {
+            item.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            val params = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply {
                 width = 0
-                height = dp(context, 112)
-                setMargins(dp(context, 4), dp(context, 4), dp(context, 4), dp(context, 4))
+                height = dp(context, 78)
+                setMargins(dp(context, 2), dp(context, 2), dp(context, 2), dp(context, 2))
             }
-            grid.addView(card, params)
+            grid.addView(item, params)
         }
     }
 
-    private fun dp(context: Context, value: Int): Int =
-        (value * context.resources.displayMetrics.density).toInt()
+    private fun dp(context: Context, value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
 }
