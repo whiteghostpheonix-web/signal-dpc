@@ -4,4 +4,8 @@
     <color name="signal_text">#FFFFFF</color>
     <color name="signal_muted">#B7AEB0</color>
     <color name="signal_accent">#F04444</color>
+    <color name="signal_panel_stroke">#33F04444</color>
+    <color name="signal_hero_overlay">#99000000</color>
+    <color name="signal_hero_title">#FFFFFF</color>
+    <color name="signal_hero_subtitle">#F1F1F1</color>
 </resources>

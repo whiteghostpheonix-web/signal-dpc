@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -81,6 +83,17 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.wifiButton).setOnClickListener { openInternetPanel() }
         findViewById<Button>(R.id.dataButton).setOnClickListener { openInternetPanel() }
+        updateConnectionButtons()
+
+        // Bottom navigation routes only to existing, working destinations.
+        findViewById<TextView>(R.id.bottomHome).setOnClickListener {
+            findViewById<android.widget.ScrollView>(R.id.dashboardScroll).smoothScrollTo(0, 0)
+        }
+        findViewById<TextView>(R.id.bottomPayments).setOnClickListener { payBtn.performClick() }
+        findViewById<TextView>(R.id.bottomSupport).setOnClickListener { supportBtn.performClick() }
+        findViewById<TextView>(R.id.bottomSettings).setOnClickListener {
+            findViewById<Button>(R.id.themeButton).performClick()
+        }
 
         // Pay button
         payBtn.setOnClickListener {
@@ -101,6 +114,20 @@ class MainActivity : AppCompatActivity() {
         initialize()
     }
 
+
+    /** Show actual active network transport; tapping either shortcut opens Android's Internet panel. */
+    private fun updateConnectionButtons() {
+        val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val capabilities = manager.getNetworkCapabilities(manager.activeNetwork)
+        val internetAvailable = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        val wifiActive = internetAvailable && capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        val mobileActive = internetAvailable && capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+
+        findViewById<Button>(R.id.wifiButton).text =
+            if (wifiActive) "Wi-Fi  ·  Connected" else "Wi-Fi  ·  Settings"
+        findViewById<Button>(R.id.dataButton).text =
+            if (mobileActive) "Mobile data  ·  Connected" else "Mobile data  ·  Settings"
+    }
 
     /** Render the compact badge from the last authenticated server heartbeat, not a guessed local date. */
     private fun renderDeviceStatus(reason: String = "") {
@@ -154,6 +181,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateConnectionButtons()
         try { ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid)) } catch (_: Exception) {}
         // Enforce cached schedule on every app open — works offline
         try { ScheduleEnforcer.enforceFromCache(this) } catch (_: Exception) {}
