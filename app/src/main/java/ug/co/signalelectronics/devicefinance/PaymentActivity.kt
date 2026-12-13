@@ -46,8 +46,8 @@ class PaymentActivity : AppCompatActivity() {
                 // before the customer returns to the kiosk screen.
                 Thread {
                     ApiClient.heartbeat(applicationContext, imei)
-                    UpdateChecker.checkAndUpdate(applicationContext)
                 }.start()
+                UpdateChecker.checkAndUpdate(applicationContext)
             }
         }, "SignalDpcPayment")
         webView.webViewClient = object : WebViewClient() {
