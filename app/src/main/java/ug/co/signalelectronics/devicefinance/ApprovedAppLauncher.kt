@@ -19,7 +19,7 @@ object ApprovedAppLauncher {
         grid.removeAllViews()
         grid.columnCount = 4
         val packageManager = context.packageManager
-        val packages = (listOf(context.packageName) + KioskController.approvedPackages()).distinct()
+        val packages = (listOf(context.packageName) + KioskController.approvedPackages(context)).distinct()
         val entries = packages.mapNotNull { packageName ->
             try {
                 val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return@mapNotNull null
