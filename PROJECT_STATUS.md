@@ -3,7 +3,8 @@
 Last updated: 2026-12-13
 
 ## Current production baseline
-- Latest published production release: v0.2.7 (versionCode 27). The previously installed device baseline was v0.2.6; verify the update on real devices.
+- Latest published production release before this candidate: v0.3.2 (versionCode 29).
+- Current candidate: v0.3.3 (versionCode 30), pending production-signature, download, and real-device visual verification.
 - Android package: `ug.co.signalelectronics.devicefinance`
 - Production signing identity must remain unchanged:
   `03422e905b1781c534301a4bdb20983ce8641fa8f0b6502684cebfc4d4cc7570`
@@ -21,6 +22,8 @@ Last updated: 2026-12-13
 - API source change is recorded in PR #4, merged to feature/additive-admin-approvals-commissions (merge commit 9396d4b906adfdea809024f5847b5d0458c88469).
 
 ## Active work: customer-facing Android app only
+
+The approved customer kiosk visual direction is a polished Signal red-and-black interface with light and dark themes, the existing customer-care hero image, subtle app icons, connectivity shortcuts, and a compact server-authoritative PAID/LOCKED indicator. Keep payment flow behavior and all existing protected app functionality intact.
 The current task is a visual redesign of the customer-facing Android DPC app. It must be modern, image-led, polished, and vertically scrollable. This does not authorize redesigning the admin dashboard, super-admin portal, or retailer portal.
 
 Keep the existing behavior and IDs/integrations:
