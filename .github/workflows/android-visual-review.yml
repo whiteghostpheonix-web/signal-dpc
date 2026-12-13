@@ -46,21 +46,20 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            APK="$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"
-            echo "Review APK: $APK"
-            test -s "$APK"
-            adb install "$APK"
+            echo "Review APK: $(pwd)/app/build/outputs/apk/debug/app-debug.apk"
+            test -s "$(pwd)/app/build/outputs/apk/debug/app-debug.apk"
+            adb install "$(pwd)/app/build/outputs/apk/debug/app-debug.apk"
             adb shell am force-stop ug.co.signalelectronics.devicefinance
             adb shell monkey -p ug.co.signalelectronics.devicefinance 1
             sleep 12
             mkdir -p "$GITHUB_WORKSPACE/visual-review"
-            adb exec-out screencap -p > "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-dark.png"
+            adb exec-out screencap -p > "$(pwd)/visual-review/signal-dpc-v0.3.3-dark.png"
             # Theme button is at the upper-right of the brand row.
             adb shell input tap 985 175
             sleep 3
-            adb exec-out screencap -p > "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-light.png"
-            test -s "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-dark.png"
-            test -s "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-light.png"
+            adb exec-out screencap -p > "$(pwd)/visual-review/signal-dpc-v0.3.3-light.png"
+            test -s "$(pwd)/visual-review/signal-dpc-v0.3.3-dark.png"
+            test -s "$(pwd)/visual-review/signal-dpc-v0.3.3-light.png"
 
       - name: Upload visual review screenshots
         uses: actions/upload-artifact@v4
