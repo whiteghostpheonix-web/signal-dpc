@@ -14,7 +14,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class PaymentActivity : AppCompatActivity() {
-    companion object { private const val TAG = "SignalDPC.Payment" }
+    companion object {
+        private const val TAG = "SignalDPC.Payment"
+        private const val API_HOST = "device-finance-api.whiteghostpheonix.workers.dev"
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,13 +42,29 @@ class PaymentActivity : AppCompatActivity() {
         webView.addJavascriptInterface(object {
             @JavascriptInterface
             fun onConfirmed() {
-                runOnUiThread { UpdateChecker.checkAndUpdate(applicationContext) }
+                // The provider status is authoritative. Refresh the device cache
+                // before the customer returns to the kiosk screen.
+                Thread {
+                    ApiClient.heartbeat(applicationContext, imei)
+                    UpdateChecker.checkAndUpdate(applicationContext)
+                }.start()
             }
         }, "SignalDpcPayment")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return true
-                return uri.scheme != "https" || uri.host != "device-finance-api.whiteghostpheonix.workers.dev"
+
+                // The production processing page uses this deep link only after
+                // the signed provider callback has confirmed payment.
+                if (uri.scheme == "signaldpc" && uri.host == "payment-return") {
+                    if (uri.getQueryParameter("status") == "completed") {
+                        runOnUiThread { finish() }
+                    }
+                    return true
+                }
+
+                // Keep all payment navigation inside the approved production API host.
+                return uri.scheme != "https" || uri.host != API_HOST
             }
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 progress.visibility = View.VISIBLE
