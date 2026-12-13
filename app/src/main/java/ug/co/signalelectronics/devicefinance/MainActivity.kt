@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity() {
 
         val title = findViewById<TextView>(R.id.statusTitle)
         val message = findViewById<TextView>(R.id.statusMessage)
+        val statusBadge = findViewById<TextView>(R.id.statusBadge)
         val payBtn = findViewById<Button>(R.id.payButton)
         val supportBtn = findViewById<Button>(R.id.supportButton)
         val actionBtn = findViewById<Button>(R.id.actionButton)
@@ -61,8 +62,10 @@ class MainActivity : AppCompatActivity() {
         ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
         if (isLocked) {
-            title.text = "Device Locked"
-            message.text = getString(R.string.lock_message)
+            title.text = "Device access restricted"
+            statusBadge.text = "RESTRICTED"
+            statusBadge.setTextColor(android.graphics.Color.rgb(255, 173, 85))
+            message.text = "A payment or account check is needed before normal device access can resume."
             if (reason.isNotEmpty()) message.append("\nReason: $reason")
 
             window.addFlags(
