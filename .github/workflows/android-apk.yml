@@ -85,14 +85,14 @@ jobs:
             exit 1
           fi
           BADGING="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -q "versionCode='29'"
-          echo "$BADGING" | grep -q "versionName='0.3.2'"
+          echo "$BADGING" | grep -q "versionCode='30'"
+          echo "$BADGING" | grep -q "versionName='0.3.3'"
           sha256sum "$APK" | tee "$APK.sha256"
 
       - name: Store verified release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: signal-dpc-v0.3.2-production-signed
+          name: signal-dpc-v0.3.3-production-signed
           path: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/apk/release/app-release.apk.sha256
@@ -108,7 +108,7 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN is not configured. Nothing was published."
             exit 1
           fi
-          curl --fail-with-body -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/0ac6749fbed6eaaf6565d84109154831/r2/buckets/signal-dpc-apk/objects/signal-dpc-v0.3.2.apk" \
+          curl --fail-with-body -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/0ac6749fbed6eaaf6565d84109154831/r2/buckets/signal-dpc-apk/objects/signal-dpc-v0.3.3.apk" \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @app/build/outputs/apk/release/app-release.apk
@@ -116,7 +116,7 @@ jobs:
       - name: Verify production download endpoint
         run: |
           set -euo pipefail
-          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.2.apk" -o "$RUNNER_TEMP/published-dpc.apk"
+          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.3.apk" -o "$RUNNER_TEMP/published-dpc.apk"
           EXPECTED="$(sha256sum app/build/outputs/apk/release/app-release.apk | awk '{print $1}')"
           ACTUAL="$(sha256sum "$RUNNER_TEMP/published-dpc.apk" | awk '{print $1}')"
           test "$EXPECTED" = "$ACTUAL"
