@@ -15,6 +15,10 @@ permissions:
 jobs:
   emulator-visual-review:
     runs-on: ubuntu-latest
+    # GitHub-hosted runners may not expose KVM. Explicitly enable the
+    # Android emulator's supported TCG software CPU mode in that case.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Check out candidate
         uses: actions/checkout@v4
@@ -37,7 +41,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          emulator-boot-timeout: 900
           disable-animations: true
           script: |
             set -euo pipefail
