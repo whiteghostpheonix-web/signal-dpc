@@ -119,8 +119,10 @@ class MainActivity : AppCompatActivity() {
     private fun updateConnectionButtons() {
         val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val capabilities = manager.getNetworkCapabilities(manager.activeNetwork)
-        val internetAvailable = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        val internetAvailable = capabilities?.let { network ->
+            network.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } == true
         val wifiActive = internetAvailable && capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         val mobileActive = internetAvailable && capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
 
