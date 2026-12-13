@@ -1,0 +1,7 @@
+<resources>
+    <color name="signal_bg">#090909</color>
+    <color name="signal_surface">#211012</color>
+    <color name="signal_text">#FFFFFF</color>
+    <color name="signal_muted">#B7AEB0</color>
+    <color name="signal_accent">#F04444</color>
+</resources>

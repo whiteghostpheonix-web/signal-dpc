@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.SignalDPC" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#F04444</item>
+        <item name="colorPrimaryVariant">#B92732</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#F04444</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#090909</item>
+        <item name="android:navigationBarColor">#090909</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">#090909</item>
+    </style>
+</resources>

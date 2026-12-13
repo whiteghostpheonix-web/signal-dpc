@@ -14,6 +14,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessaging
 
@@ -40,6 +41,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val appearancePrefs = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+        val savedDarkMode = appearancePrefs.getBoolean("dark_mode", true)
+        AppCompatDelegate.setDefaultNightMode(if (savedDarkMode) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
         setContentView(R.layout.activity_main)
         ContextCompat.registerReceiver(
             this,
@@ -52,41 +56,45 @@ class MainActivity : AppCompatActivity() {
             || getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("was_locked", false)
         val reason = intent.getStringExtra("reason") ?: ""
 
-        val title = findViewById<TextView>(R.id.statusTitle)
         val message = findViewById<TextView>(R.id.statusMessage)
+        val badge = findViewById<TextView>(R.id.deviceStateBadge)
         val payBtn = findViewById<Button>(R.id.payButton)
         val supportBtn = findViewById<Button>(R.id.supportButton)
-        val actionBtn = findViewById<Button>(R.id.actionButton)
-        findViewById<TextView>(R.id.whitelistApps).text = "Tap an app to open it. Only apps approved for this device are shown."
+        findViewById<TextView>(R.id.whitelistApps).text = "Only apps approved for this device are shown."
         ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
+        // Green indicates active/paid access; red indicates a server-enforced device lock.
         if (isLocked) {
-            title.text = "Device Locked"
-            message.text = getString(R.string.lock_message)
-            if (reason.isNotEmpty()) message.append("\nReason: $reason")
-
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-                    or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
-                    or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            )
-
+            badge.text = "● LOCKED"
+            badge.setTextColor(android.graphics.Color.WHITE)
+            badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 35, 45))
+            message.text = getString(R.string.lock_message) + if (reason.isNotEmpty()) "\n$reason" else ""
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
             KioskController.startLockTask(this)
         } else {
-            title.text = "Signal Electronics"
-
-            val owner = KioskController.isDeviceOwner(this)
-            val restrictions = KioskController.activeRestrictions(this)
-            message.text = buildString {
-                append("Device management active.\n\n")
-                append("Device Owner: ")
-                append(if (owner) "✅ YES" else "❌ NO")
-                append("  •  Restrictions: ")
-                append(restrictions.size)
-            }
-
+            badge.text = "● PAID"
+            badge.setTextColor(android.graphics.Color.WHITE)
+            badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(35, 145, 78))
+            message.text = "Your device is active and connected to Signal Electronics."
             try { KioskController.stopLockTask(this) } catch (_: Exception) {}
         }
+
+        findViewById<Button>(R.id.themeButton).setOnClickListener {
+            val currentlyDark = getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("dark_mode", true)
+            getSharedPreferences("signal_dpc", MODE_PRIVATE).edit().putBoolean("dark_mode", !currentlyDark).apply()
+            AppCompatDelegate.setDefaultNightMode(if (currentlyDark) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+        }
+
+        // Android does not allow regular apps to silently switch Wi-Fi/mobile data.
+        // These shortcuts open the OS internet panel for the customer to control connectivity.
+        val openInternetPanel = {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startActivity(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))
+                else startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            } catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        }
+        findViewById<Button>(R.id.wifiButton).setOnClickListener { openInternetPanel() }
+        findViewById<Button>(R.id.dataButton).setOnClickListener { openInternetPanel() }
 
         // Pay button
         payBtn.setOnClickListener {
@@ -102,13 +110,6 @@ class MainActivity : AppCompatActivity() {
         supportBtn.setOnClickListener {
             val i = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$SUPPORT_NUMBER"))
             startActivity(i)
-        }
-
-        // Action button
-        actionBtn.setOnClickListener {
-            if (!isLocked) {
-                // No-op
-            }
         }
 
         initialize()

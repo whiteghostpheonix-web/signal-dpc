@@ -1,4 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0F62FE</color>
+    <color name="ic_launcher_background">#0A0A0A</color>
+    <color name="signal_bg">#F7F5F5</color>
+    <color name="signal_surface">#FFFFFF</color>
+    <color name="signal_text">#171313</color>
+    <color name="signal_muted">#71696B</color>
+    <color name="signal_accent">#D92732</color>
 </resources>
