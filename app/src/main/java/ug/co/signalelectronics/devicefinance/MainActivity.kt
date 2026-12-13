@@ -224,26 +224,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                val fcmToken = task.result
+            // Push delivery is optional for enrollment. A temporary FCM failure must
+            // never prevent the device from receiving its authenticated DPC credential.
+            val fcmToken = if (task.isSuccessful) task.result.takeIf { it.isNotBlank() } else null
+            if (fcmToken != null) {
                 prefs.edit().putString("fcm_token", fcmToken).apply()
-                Thread {
-                    var authenticated = DpcCredentialStore.load(this@MainActivity) != null
-                    if (!authenticated && !enrollmentToken.isNullOrBlank()) {
-                        authenticated = ApiClient.enrollDevice(this@MainActivity, effectiveImei, enrollmentToken)
-                    }
-                    if (authenticated) {
-                        ApiClient.registerDevice(this@MainActivity, effectiveImei, fcmToken)
-                        ApiClient.heartbeat(this@MainActivity, effectiveImei)
-                        runOnUiThread { refreshApprovedApps() }
-                    } else {
-                        Log.e(TAG, "Device enrollment/authentication is incomplete; request a fresh admin QR code")
-                    }
-                    if (authenticated) prefs.edit().remove("provisioning_enrollment_token").apply()
-                }.start()
             } else {
-                Log.w(TAG, "FCM token unavailable; device enrollment will retry on next app launch")
+                Log.w(TAG, "FCM token unavailable; continuing enrollment without push notifications")
             }
+
+            Thread {
+                var authenticated = DpcCredentialStore.load(this@MainActivity) != null
+                if (!authenticated && !enrollmentToken.isNullOrBlank()) {
+                    authenticated = ApiClient.enrollDevice(this@MainActivity, effectiveImei, enrollmentToken)
+                }
+                if (authenticated) {
+                    val registeredFcmToken = fcmToken ?: prefs.getString("fcm_token", null)
+                    ApiClient.registerDevice(this@MainActivity, effectiveImei, registeredFcmToken)
+                    ApiClient.heartbeat(this@MainActivity, effectiveImei)
+                    runOnUiThread { refreshApprovedApps(); renderDeviceStatus() }
+                } else {
+                    Log.e(TAG, "Device enrollment/authentication is incomplete; request a fresh admin QR code")
+                }
+                if (authenticated) prefs.edit().remove("provisioning_enrollment_token").apply()
+            }.start()
         }
 
         DeviceController.blockUninstall(this)

@@ -20,6 +20,7 @@ class SignalApp : Application() {
         const val API_BASE = "https://device-finance-api.whiteghostpheonix.workers.dev"
 
         const val WORK_ENFORCE = "signal_enforce_work"
+        const val WORK_HEARTBEAT = "signal_device_heartbeat_work"
     }
 
     override fun onCreate() {
@@ -27,6 +28,7 @@ class SignalApp : Application() {
         Log.i(TAG, "SignalApp started")
         createNotificationChannel()
         scheduleEnforcement()
+        scheduleHeartbeat()
     }
 
     private fun createNotificationChannel() {
@@ -41,6 +43,28 @@ class SignalApp : Application() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(channel)
         }
+    }
+
+    /**
+     * Keep the production device-activity record current while the kiosk is idle.
+     * WorkManager runs this only when Android reports a connected network.
+     */
+    private fun scheduleHeartbeat() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .build()
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            WORK_HEARTBEAT,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+
+        Log.i(TAG, "Authenticated device heartbeat scheduled every 15 minutes when online")
     }
 
     private fun scheduleEnforcement() {
