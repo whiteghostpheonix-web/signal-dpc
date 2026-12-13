@@ -76,17 +76,11 @@ class MainActivity : AppCompatActivity() {
 
             KioskController.startLockTask(this)
         } else {
-            title.text = "Signal Electronics"
-
+            title.text = "Device protected"
+            statusBadge.text = "ACTIVE"
+            statusBadge.setTextColor(android.graphics.Color.rgb(114, 217, 154))
             val owner = KioskController.isDeviceOwner(this)
-            val restrictions = KioskController.activeRestrictions(this)
-            message.text = buildString {
-                append("Device management active.\n\n")
-                append("Device Owner: ")
-                append(if (owner) "✅ YES" else "❌ NO")
-                append("  •  Restrictions: ")
-                append(restrictions.size)
-            }
+            message.text = if (owner) "Your device is enrolled and protected by Signal Device Care." else "Your device setup is being completed. Contact Signal support if this message remains."
 
             try { KioskController.stopLockTask(this) } catch (_: Exception) {}
         }
