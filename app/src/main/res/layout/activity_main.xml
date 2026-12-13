@@ -181,6 +181,7 @@
                         android:paddingEnd="12dp"
                         android:paddingTop="7dp"
                         android:paddingBottom="7dp"
+                        android:id="@+id/statusBadge"
                         android:text="ACTIVE"
                         android:textColor="#72D99A"
                         android:textSize="10sp"
