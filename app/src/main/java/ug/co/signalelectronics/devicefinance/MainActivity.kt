@@ -130,6 +130,7 @@ class MainActivity : AppCompatActivity() {
                 badge.text = "● PAID"
                 badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(35, 145, 78))
                 message.text = "Payments are up to date. Your device is active."
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
                 try { KioskController.stopLockTask(this) } catch (_: Exception) {}
             }
             else -> {
