@@ -56,14 +56,14 @@ jobs:
           echo "SIGNAL_DPC_KEY_ALIAS=$SIGNAL_DPC_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "SIGNAL_DPC_KEY_PASSWORD=$SIGNAL_DPC_KEY_PASSWORD" >> "$GITHUB_ENV"
 
-      - name: Confirm published v0.2.7 signing certificate
+      - name: Confirm published v0.3.2 signing certificate
         run: |
           set -euo pipefail
-          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.2.7.apk" -o "$RUNNER_TEMP/current-dpc.apk"
+          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.2.apk" -o "$RUNNER_TEMP/current-dpc.apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/current-dpc.apk" > "$RUNNER_TEMP/current-cert.txt"
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print tolower($2); exit}' "$RUNNER_TEMP/current-cert.txt" | tr -d ':')"
           if [ "$ACTUAL" != "$EXPECTED_CERT_SHA256" ]; then
-            echo "::error::The currently published v0.2.5 certificate did not match the recorded production signer. Refusing to build or publish."
+            echo "::error::The currently published v0.3.2 certificate did not match the recorded production signer. Refusing to build or publish."
             exit 1
           fi
 
