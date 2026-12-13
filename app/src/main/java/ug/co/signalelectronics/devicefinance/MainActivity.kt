@@ -108,7 +108,11 @@ class MainActivity : AppCompatActivity() {
         val serverStatus = prefs.getString("cached_device_status", "unknown") ?: "unknown"
         val unlockAuthorized = prefs.getBoolean("unlock_authorized", false)
         val cachedLocked = prefs.getBoolean("was_locked", false)
-        isLocked = isLocked || cachedLocked || (serverStatus != "unknown" && (serverStatus != "active" || !unlockAuthorized))
+        isLocked = if (serverStatus == "active" && unlockAuthorized) {
+            false
+        } else {
+            intent.getBooleanExtra("locked", false) || cachedLocked || serverStatus != "unknown"
+        }
 
         val badge = findViewById<TextView>(R.id.deviceStateBadge)
         val message = findViewById<TextView>(R.id.statusMessage)
