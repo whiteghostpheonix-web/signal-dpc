@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity() {
 
         val title = findViewById<TextView>(R.id.statusTitle)
         val message = findViewById<TextView>(R.id.statusMessage)
+        val statusBadge = findViewById<TextView>(R.id.statusBadge)
         val payBtn = findViewById<Button>(R.id.payButton)
         val supportBtn = findViewById<Button>(R.id.supportButton)
         val actionBtn = findViewById<Button>(R.id.actionButton)
@@ -61,8 +62,10 @@ class MainActivity : AppCompatActivity() {
         ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
         if (isLocked) {
-            title.text = "Device Locked"
-            message.text = getString(R.string.lock_message)
+            title.text = "Device access restricted"
+            statusBadge.text = "RESTRICTED"
+            statusBadge.setTextColor(android.graphics.Color.rgb(255, 173, 85))
+            message.text = "A payment or account check is needed before normal device access can resume."
             if (reason.isNotEmpty()) message.append("\nReason: $reason")
 
             window.addFlags(
@@ -73,17 +76,11 @@ class MainActivity : AppCompatActivity() {
 
             KioskController.startLockTask(this)
         } else {
-            title.text = "Signal Electronics"
-
+            title.text = "Device protected"
+            statusBadge.text = "ACTIVE"
+            statusBadge.setTextColor(android.graphics.Color.rgb(114, 217, 154))
             val owner = KioskController.isDeviceOwner(this)
-            val restrictions = KioskController.activeRestrictions(this)
-            message.text = buildString {
-                append("Device management active.\n\n")
-                append("Device Owner: ")
-                append(if (owner) "✅ YES" else "❌ NO")
-                append("  •  Restrictions: ")
-                append(restrictions.size)
-            }
+            message.text = if (owner) "Your device is enrolled and protected by Signal Device Care." else "Your device setup is being completed. Contact Signal support if this message remains."
 
             try { KioskController.stopLockTask(this) } catch (_: Exception) {}
         }
