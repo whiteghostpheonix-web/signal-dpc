@@ -1,0 +1,94 @@
+name: Signal DPC visual review screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/signal-exact-kiosk-visual-v0.3.3
+    paths:
+      - 'app/**'
+      - '.github/workflows/android-visual-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  emulator-visual-review:
+    runs-on: ubuntu-latest
+    # GitHub-hosted runners may not expose KVM. Explicitly enable the
+    # Android emulator's supported TCG software CPU mode in that case.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build review APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Capture light and dark emulator screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p "$GITHUB_WORKSPACE/visual-review"
+            APK="$(pwd)/app/build/outputs/apk/debug/app-debug.apk"
+            test -s "$APK"
+            adb install "$APK"
+            adb shell am force-stop ug.co.signalelectronics.devicefinance
+            adb shell am start -W -n ug.co.signalelectronics.devicefinance/ug.co.signalelectronics.devicefinance.MainActivity
+
+            # Do not accept the Android splash screen as a successful visual review.
+            RESUMED=""
+            for attempt in $(seq 1 30); do
+              RESUMED="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|ResumedActivity' | grep 'ug.co.signalelectronics.devicefinance' || true)"
+              if [ -n "$RESUMED" ]; then
+                break
+              fi
+              sleep 2
+            done
+            if [ -z "$RESUMED" ]; then
+              adb logcat -d -v time -t 4000 > "$GITHUB_WORKSPACE/visual-review/logcat.txt"
+              adb shell dumpsys activity activities > "$GITHUB_WORKSPACE/visual-review/activities.txt"
+              echo "::error::Signal DPC MainActivity did not reach the resumed state; splash-only screenshots are rejected."
+              exit 1
+            fi
+
+            sleep 5
+            adb exec-out screencap -p > "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-dark.png"
+            test -s "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-dark.png"
+
+            # Toggle the in-app theme control, then verify a visibly different frame.
+            adb shell input tap 985 175
+            sleep 5
+            adb exec-out screencap -p > "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-light.png"
+            test -s "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-light.png"
+            if cmp -s "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-dark.png" "$GITHUB_WORKSPACE/visual-review/signal-dpc-v0.3.3-light.png"; then
+              echo "::error::Light and dark screenshots are identical; theme toggle was not verified."
+              exit 1
+            fi
+            adb logcat -d -v time -t 2000 > "$GITHUB_WORKSPACE/visual-review/logcat.txt"
+
+      - name: Upload visual review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-dpc-v0.3.3-light-dark-screenshots
+          path: visual-review/*
+          if-no-files-found: warn
+          retention-days: 14

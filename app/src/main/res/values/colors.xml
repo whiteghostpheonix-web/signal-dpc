@@ -5,4 +5,8 @@
     <color name="signal_text">#171313</color>
     <color name="signal_muted">#71696B</color>
     <color name="signal_accent">#D92732</color>
+    <color name="signal_panel_stroke">#1AD92732</color>
+    <color name="signal_hero_overlay">#55FFFFFF</color>
+    <color name="signal_hero_title">#171313</color>
+    <color name="signal_hero_subtitle">#3D3537</color>
 </resources>
