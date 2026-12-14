@@ -222,6 +222,17 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/repaymentButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginBottom="18dp"
+            android:backgroundTint="@color/signal_surface"
+            android:text="VIEW REPAYMENTS &amp; REQUEST A CHANGE"
+            android:textAllCaps="false"
+            android:textColor="@color/signal_accent"
+            android:textSize="13sp" />
+
         <!-- Dynamic app icons are populated only from the server-approved, installed package list. -->
         <LinearLayout
             android:layout_width="match_parent"
