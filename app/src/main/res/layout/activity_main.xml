@@ -228,7 +228,7 @@
             android:layout_height="50dp"
             android:layout_marginBottom="18dp"
             android:backgroundTint="@color/signal_surface"
-            android:text="VIEW REPAYMENTS & REQUEST A CHANGE"
+            android:text="VIEW REPAYMENTS &amp; REQUEST A CHANGE"
             android:textAllCaps="false"
             android:textColor="@color/signal_accent"
             android:textSize="13sp" />
