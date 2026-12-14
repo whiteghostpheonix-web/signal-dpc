@@ -3,10 +3,12 @@ name: Build and publish signed Signal DPC release
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/android-apk.yml'
+    inputs:
+      publish_production:
+        description: "Publish the verified APK to the production R2 bucket"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -100,6 +102,7 @@ jobs:
           retention-days: 30
 
       - name: Publish verified APK to production R2
+        if: inputs.publish_production == true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -114,6 +117,7 @@ jobs:
             --data-binary @app/build/outputs/apk/release/app-release.apk
 
       - name: Verify production download endpoint
+        if: inputs.publish_production == true
         run: |
           set -euo pipefail
           curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.5.apk" -o "$RUNNER_TEMP/published-dpc.apk"
