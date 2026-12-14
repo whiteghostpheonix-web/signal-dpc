@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/signal_bg"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="REPAYMENT OVERVIEW"
+            android:textColor="@color/signal_muted"
+            android:textSize="11sp"
+            android:letterSpacing="0.12" />
+        <TextView
+            android:id="@+id/repaymentPlan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Your payment plan"
+            android:textColor="@color/signal_text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/repaymentSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:padding="16dp"
+            android:background="@drawable/bg_status_panel"
+            android:text="Loading your payment history…"
+            android:textColor="@color/signal_text"
+            android:textSize="14sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="PAYMENT HISTORY"
+            android:textColor="@color/signal_muted"
+            android:textSize="11sp"
+            android:letterSpacing="0.12" />
+        <TextView
+            android:id="@+id/repaymentSchedule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_status_panel"
+            android:text="Loading instalments…"
+            android:textColor="@color/signal_text"
+            android:textSize="13sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="REQUEST A PAYMENT SCHEDULE CHANGE"
+            android:textColor="@color/signal_muted"
+            android:textSize="11sp"
+            android:letterSpacing="0.10" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="You may ask the administrator to adjust future instalments. Your payments already made are preserved. A change only takes effect after approval."
+            android:textColor="@color/signal_text"
+            android:textSize="13sp" />
+        <Spinner
+            android:id="@+id/repaymentFrequency"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/signal_accent" />
+        <EditText
+            android:id="@+id/repaymentCount"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:hint="Number of future instalments"
+            android:inputType="number"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/signal_text"
+            android:textColorHint="@color/signal_muted"
+            android:background="@drawable/bg_status_panel" />
+        <Button
+            android:id="@+id/repaymentFirstDate"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/signal_surface"
+            android:text="Choose first due date"
+            android:textAllCaps="false"
+            android:textColor="@color/signal_text" />
+        <EditText
+            android:id="@+id/repaymentReason"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_marginTop="8dp"
+            android:gravity="top"
+            android:hint="Tell us why you need the schedule changed"
+            android:inputType="textCapSentences|textMultiLine"
+            android:minLines="3"
+            android:padding="12dp"
+            android:textColor="@color/signal_text"
+            android:textColorHint="@color/signal_muted"
+            android:background="@drawable/bg_status_panel" />
+        <Button
+            android:id="@+id/repaymentSubmit"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_primary_button"
+            android:backgroundTint="@null"
+            android:text="SEND REQUEST FOR REVIEW"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/repaymentRequests"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:padding="14dp"
+            android:background="@drawable/bg_status_panel"
+            android:text="Your previous requests will appear here."
+            android:textColor="@color/signal_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
