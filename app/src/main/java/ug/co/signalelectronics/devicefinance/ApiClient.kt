@@ -201,8 +201,15 @@ object ApiClient {
                 if (!response.isSuccessful) return@use false
                 val payload = JSONObject(response.body?.string().orEmpty())
                 val schedule = payload.optJSONArray("schedule")
-                val deviceStatus = payload.optString("device_status", "active")
+                val deviceStatus = payload.optString("device_status", "unknown")
+                // Persist the server's authorization on every successful authenticated heartbeat,
+                // even when the response has no schedule array. A missing field must fail closed.
                 val unlockAuthorized = payload.optBoolean("unlock_authorized", false)
+                val prefs = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
+                prefs.edit()
+                    .putString("cached_device_status", deviceStatus)
+                    .putBoolean("unlock_authorized", unlockAuthorized)
+                    .apply()
                 if (schedule != null) {
                     ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
                     ScheduleEnforcer.enforceFromCache(context)
