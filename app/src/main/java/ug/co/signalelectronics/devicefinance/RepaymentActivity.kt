@@ -47,7 +47,7 @@ class RepaymentActivity : AppCompatActivity() {
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
                 calendar.get(Calendar.DAY_OF_MONTH)
-            ).apply { datePicker.minDate = now.timeInMillis }.show()
+            ).apply { datePicker.minDate = minimumDate.timeInMillis }.show()
         }
 
         findViewById<Button>(R.id.repaymentSubmit).setOnClickListener {
