@@ -40,7 +40,7 @@ class RepaymentActivity : AppCompatActivity() {
         val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 7) }
         setFirstDate(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
         dateButton.setOnClickListener {
-            val now = Calendar.getInstance()
+            val minimumDate = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
             DatePickerDialog(
                 this,
                 { _, year, month, day -> setFirstDate(year, month, day) },
