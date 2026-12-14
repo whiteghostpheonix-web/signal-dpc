@@ -95,6 +95,10 @@ class MainActivity : AppCompatActivity() {
             findViewById<Button>(R.id.themeButton).performClick()
         }
 
+        findViewById<Button>(R.id.repaymentButton).setOnClickListener {
+            startActivity(Intent(this, RepaymentActivity::class.java).putExtra("imei", currentImei))
+        }
+
         // Pay button
         payBtn.setOnClickListener {
             val i = Intent(this, PaymentActivity::class.java).apply {
