@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
         ApprovedAppLauncher.populate(this, findViewById(R.id.approvedAppsGrid))
 
         renderDeviceStatus(reason)
+        renderCustomerSummary()
 
         findViewById<Button>(R.id.themeButton).setOnClickListener {
             val currentlyDark = getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("dark_mode", true)
@@ -127,6 +128,24 @@ class MainActivity : AppCompatActivity() {
         initialize()
     }
 
+
+    /** Render the customer's balance and next due amount from authenticated server heartbeat cache. */
+    private fun renderCustomerSummary() {
+        val prefs = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+        val balance = prefs.getLong("outstanding_balance_ugx", -1L)
+        val dueAmount = prefs.getLong("next_due_amount_ugx", 0L)
+        val dueDate = prefs.getString("next_due_date", "").orEmpty()
+        val money = java.text.NumberFormat.getNumberInstance(java.util.Locale("en", "UG"))
+        findViewById<TextView>(R.id.balanceValue).text = if (balance >= 0L) {
+            if (balance == 0L) "Fully paid" else "UGX ${money.format(balance)}"
+        } else "UGX —"
+        findViewById<TextView>(R.id.nextDueValue).text = when {
+            balance < 0L -> "Next payment: connect to refresh your account"
+            balance == 0L -> "No outstanding instalments"
+            dueDate.isNotBlank() -> "Next payment: UGX ${money.format(dueAmount)} • Due $dueDate"
+            else -> "Next payment details are being refreshed"
+        }
+    }
 
     /** Keep Android system bars aligned with the selected dashboard theme. */
     private fun applySystemBars(dark: Boolean) {
@@ -218,6 +237,7 @@ class MainActivity : AppCompatActivity() {
         // Enforce cached schedule on every app open — works offline
         try { ScheduleEnforcer.enforceFromCache(this) } catch (_: Exception) {}
         renderDeviceStatus()
+        renderCustomerSummary()
         if (isLocked) {
             try { KioskController.startLockTask(this) } catch (_: Exception) {}
         }
