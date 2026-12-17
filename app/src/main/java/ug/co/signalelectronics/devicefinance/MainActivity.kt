@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
         val savedDarkMode = appearancePrefs.getBoolean("dark_mode", true)
         AppCompatDelegate.setDefaultNightMode(if (savedDarkMode) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
         setContentView(R.layout.activity_main)
+        applySystemBars(savedDarkMode)
         ContextCompat.registerReceiver(
             this,
             approvedAppsRefreshReceiver,
@@ -70,8 +71,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.themeButton).setOnClickListener {
             val currentlyDark = getSharedPreferences("signal_dpc", MODE_PRIVATE).getBoolean("dark_mode", true)
             getSharedPreferences("signal_dpc", MODE_PRIVATE).edit().putBoolean("dark_mode", !currentlyDark).apply()
-            AppCompatDelegate.setDefaultNightMode(if (currentlyDark) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES)
+            val nextDark = !currentlyDark
+            AppCompatDelegate.setDefaultNightMode(if (nextDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
+            applySystemBars(nextDark)
+            findViewById<Button>(R.id.themeButton).text = if (nextDark) "☼" else "☾"
         }
+        findViewById<Button>(R.id.themeButton).text = if (savedDarkMode) "☼" else "☾"
 
         // Android does not allow regular apps to silently switch Wi-Fi/mobile data.
         // These shortcuts open the OS internet panel for the customer to control connectivity.
@@ -90,6 +95,10 @@ class MainActivity : AppCompatActivity() {
             findViewById<android.widget.ScrollView>(R.id.dashboardScroll).smoothScrollTo(0, 0)
         }
         findViewById<TextView>(R.id.bottomPayments).setOnClickListener { payBtn.performClick() }
+        findViewById<TextView>(R.id.bottomPayments).setOnLongClickListener {
+            startActivity(Intent(this, RepaymentActivity::class.java).putExtra("imei", currentImei))
+            true
+        }
         findViewById<TextView>(R.id.bottomSupport).setOnClickListener { supportBtn.performClick() }
         findViewById<TextView>(R.id.bottomSettings).setOnClickListener {
             findViewById<Button>(R.id.themeButton).performClick()
@@ -119,6 +128,14 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    /** Keep Android system bars aligned with the selected dashboard theme. */
+    private fun applySystemBars(dark: Boolean) {
+        window.statusBarColor = android.graphics.Color.parseColor(if (dark) "#050505" else "#F7F6F8")
+        window.navigationBarColor = window.statusBarColor
+        val flags = if (dark) 0 else android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = flags
+    }
+
     /** Show actual active network transport; tapping either shortcut opens Android's Internet panel. */
     private fun updateConnectionButtons() {
         val manager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -131,9 +148,9 @@ class MainActivity : AppCompatActivity() {
         val mobileActive = internetAvailable && capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
 
         findViewById<Button>(R.id.wifiButton).text =
-            if (wifiActive) "Wi-Fi  ·  Connected" else "Wi-Fi  ·  Settings"
+            if (wifiActive) "◉  Wi-Fi\nConnected  ›" else "◉  Wi-Fi\nOpen settings  ›"
         findViewById<Button>(R.id.dataButton).text =
-            if (mobileActive) "Mobile data  ·  Connected" else "Mobile data  ·  Settings"
+            if (mobileActive) "▥  Mobile Data\nConnected  ›" else "▥  Mobile Data\nOpen settings  ›"
     }
 
     /** Render the compact badge from the last authenticated server heartbeat, not a guessed local date. */
@@ -151,8 +168,12 @@ class MainActivity : AppCompatActivity() {
         val badge = findViewById<TextView>(R.id.deviceStateBadge)
         val message = findViewById<TextView>(R.id.statusMessage)
         badge.setTextColor(android.graphics.Color.WHITE)
+        val paymentValue = findViewById<TextView>(R.id.paymentStatusValue)
+        val deviceValue = findViewById<TextView>(R.id.deviceStatusValue)
         when {
             isLocked -> {
+                paymentValue.text = "Pending"
+                deviceValue.text = "Locked"
                 badge.text = "● LOCKED"
                 badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 35, 45))
                 message.text = getString(R.string.lock_message) + if (reason.isNotEmpty()) "\n$reason" else ""
@@ -160,6 +181,8 @@ class MainActivity : AppCompatActivity() {
                 try { KioskController.startLockTask(this) } catch (_: Exception) {}
             }
             serverStatus == "active" && unlockAuthorized -> {
+                paymentValue.text = "✓  Paid"
+                deviceValue.text = "✓  Active"
                 isLocked = false
                 badge.text = "● PAID"
                 badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(35, 145, 78))
@@ -168,6 +191,8 @@ class MainActivity : AppCompatActivity() {
                 try { KioskController.stopLockTask(this) } catch (_: Exception) {}
             }
             else -> {
+                paymentValue.text = "Checking"
+                deviceValue.text = "Checking"
                 badge.text = "● CHECKING"
                 badge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.DKGRAY)
                 message.text = "Checking your payment and device status securely…"
