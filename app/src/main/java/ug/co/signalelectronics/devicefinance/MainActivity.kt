@@ -95,7 +95,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.bottomHome).setOnClickListener {
             findViewById<android.widget.ScrollView>(R.id.dashboardScroll).smoothScrollTo(0, 0)
         }
-        findViewById<TextView>(R.id.bottomPayments).setOnClickListener { payBtn.performClick() }
+        findViewById<TextView>(R.id.bottomPayments).setOnClickListener {
+            startActivity(Intent(this, RepaymentActivity::class.java).putExtra("imei", currentImei))
+        }
         findViewById<TextView>(R.id.bottomPayments).setOnLongClickListener {
             startActivity(Intent(this, RepaymentActivity::class.java).putExtra("imei", currentImei))
             true
