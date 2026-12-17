@@ -17,7 +17,7 @@ object ApprovedAppLauncher {
 
     fun populate(context: Context, grid: GridLayout) {
         grid.removeAllViews()
-        grid.columnCount = 4
+        grid.columnCount = 6
         val packageManager = context.packageManager
         val packages = (listOf(context.packageName) + KioskController.approvedPackages(context)).distinct()
         val entries = packages.mapNotNull { packageName ->
