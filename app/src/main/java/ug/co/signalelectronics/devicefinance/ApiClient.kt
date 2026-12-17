@@ -209,6 +209,9 @@ object ApiClient {
                 prefs.edit()
                     .putString("cached_device_status", deviceStatus)
                     .putBoolean("unlock_authorized", unlockAuthorized)
+                    .putLong("outstanding_balance_ugx", payload.optLong("outstanding_balance_ugx", 0L))
+                    .putString("next_due_date", payload.optString("next_due_date", ""))
+                    .putLong("next_due_amount_ugx", payload.optLong("next_due_amount_ugx", 0L))
                     .apply()
                 if (schedule != null) {
                     ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
