@@ -112,6 +112,68 @@
             </LinearLayout>
         </FrameLayout>
 
+        <!-- Live customer account summary and visible actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_status_panel">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="YOUR FINANCING SUMMARY"
+                android:textColor="@color/signal_muted"
+                android:textSize="11sp"
+                android:letterSpacing="0.10" />
+            <TextView
+                android:id="@+id/balanceValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="UGX —"
+                android:textColor="@color/signal_text"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/nextDueValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Next payment: checking securely…"
+                android:textColor="@color/signal_muted"
+                android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+                <Button
+                    android:id="@+id/payButton"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:backgroundTint="@null"
+                    android:text="PAY NOW"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/repaymentButton"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
+                    android:backgroundTint="@color/signal_surface"
+                    android:text="PAYMENT HISTORY"
+                    android:textAllCaps="false"
+                    android:textColor="@color/signal_text" />
+            </LinearLayout>
+        </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -376,20 +438,6 @@
             android:layout_marginTop="9dp"
             android:background="@drawable/bg_status_pill" />
 
-        <!-- Preserve the existing payment and repayment actions without adding controls
-             that are absent from the approved reference composition. -->
-        <Button
-            android:id="@+id/payButton"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
-            android:text="PAY NOW" />
-        <Button
-            android:id="@+id/repaymentButton"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
-            android:text="VIEW REPAYMENTS &amp; REQUEST A CHANGE" />
         <TextView
             android:id="@+id/deviceStateBadge"
             android:layout_width="1dp"
