@@ -7,343 +7,448 @@
     android:fillViewport="true"
     android:clipToPadding="false"
     android:overScrollMode="never">
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="20dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp">
 
-        <!-- Signal brand and persistent light/dark appearance control -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingTop="5dp"
-            android:paddingBottom="12dp">
-
-            <TextView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_brand_mark"
-                android:gravity="center"
-                android:text="S"
-                android:textColor="#FFFFFF"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="10dp">
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="SIGNAL"
-                    android:textColor="@color/signal_text"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.1" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="DEVICE CARE"
-                    android:textColor="@color/signal_muted"
-                    android:textSize="9sp"
-                    android:letterSpacing="0.16" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/themeButton"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:backgroundTint="@color/signal_surface"
-                android:minWidth="0dp"
-                android:minHeight="0dp"
-                android:padding="0dp"
-                android:text="☼"
-                android:textColor="@color/signal_text"
-                android:textSize="20sp"
-                android:contentDescription="Switch light or dark appearance" />
-        </LinearLayout>
-
-        <!-- Same customer-care photograph is reused in both themes; theme overlays adapt contrast. -->
+        <!-- Exact Signal Device Care composition: brand/hero, connection cards, dual status,
+             six approved-app shortcuts, support card, brand divider and four-tab navigation. -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="286dp"
-            android:layout_marginBottom="15dp"
+            android:layout_height="310dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_customer_hero"
             android:clipToOutline="true">
-
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:src="@drawable/customer_care_hero"
                 android:scaleType="centerCrop"
                 android:contentDescription="Signal customer care representative" />
-
             <View
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@color/signal_hero_overlay" />
-
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="bottom"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="14dp">
+                <TextView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_brand_mark"
+                    android:gravity="center"
+                    android:text="S"
+                    android:textColor="#FFFFFF"
+                    android:textSize="27sp"
+                    android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="9dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SIGNAL"
+                        android:textColor="@color/signal_hero_title"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.04" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="DEVICE CARE"
+                        android:textColor="@color/signal_accent"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.16" />
+                </LinearLayout>
+                <Button
+                    android:id="@+id/themeButton"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp"
+                    android:backgroundTint="@color/signal_surface"
+                    android:text="☼"
+                    android:textColor="@color/signal_text"
+                    android:textSize="20sp"
+                    android:contentDescription="Switch light or dark appearance" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="20dp">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="WELCOME TO SIGNAL"
-                    android:textColor="@color/signal_hero_subtitle"
-                    android:textSize="10sp"
-                    android:letterSpacing="0.17" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
                     android:text="Welcome"
                     android:textColor="@color/signal_hero_title"
                     android:textSize="34sp"
                     android:textStyle="bold" />
                 <TextView
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
+                    android:layout_marginTop="2dp"
                     android:text="Your device. Our care."
                     android:textColor="@color/signal_hero_subtitle"
-                    android:textSize="14sp" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Network shortcuts open Android's supported Internet panel; they do not spoof toggles. -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:layout_marginBottom="8dp"
-            android:text="CONNECTION"
-            android:textColor="@color/signal_muted"
-            android:textSize="10sp"
-            android:letterSpacing="0.15" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="15dp">
-
-            <Button
-                android:id="@+id/wifiButton"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:backgroundTint="@color/signal_surface"
-                android:text="Wi-Fi · Settings"
-                android:textAllCaps="false"
-                android:textColor="@color/signal_text"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/dataButton"
-                android:layout_width="0dp"
-                android:layout_height="50dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:backgroundTint="@color/signal_surface"
-                android:text="Mobile data · Settings"
-                android:textAllCaps="false"
-                android:textColor="@color/signal_text"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Single compact payment/device state panel. PAID/LOCKED comes from server-authoritative logic. -->
+        <!-- Live customer account summary and visible actions -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="15dp"
-            android:layout_marginBottom="15dp"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_status_panel">
-
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="PAYMENT &amp; DEVICE ACCESS"
-                android:textColor="@color/signal_muted"
-                android:textSize="10sp"
-                android:letterSpacing="0.12" />
-
-            <TextView
-                android:id="@+id/deviceStateBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:background="@drawable/bg_status_pill"
-                android:paddingStart="13dp"
-                android:paddingEnd="13dp"
-                android:paddingTop="7dp"
-                android:paddingBottom="7dp"
-                android:text="● CHECKING"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
+                android:text="YOUR FINANCING SUMMARY"
+                android:textColor="@color/signal_muted"
+                android:textSize="11sp"
+                android:letterSpacing="0.10" />
             <TextView
-                android:id="@+id/statusMessage"
+                android:id="@+id/balanceValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Checking your payment and device status securely…"
+                android:layout_marginTop="6dp"
+                android:text="UGX —"
                 android:textColor="@color/signal_text"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/nextDueValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Next payment: checking securely…"
+                android:textColor="@color/signal_muted"
                 android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+                <Button
+                    android:id="@+id/payButton"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_primary_button"
+                    android:backgroundTint="@null"
+                    android:text="PAY NOW"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+                <Button
+                    android:id="@+id/repaymentButton"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="5dp"
+                    android:backgroundTint="@color/signal_surface"
+                    android:text="PAYMENT HISTORY"
+                    android:textAllCaps="false"
+                    android:textColor="@color/signal_text" />
+            </LinearLayout>
         </LinearLayout>
 
-        <Button
-            android:id="@+id/payButton"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginBottom="18dp"
-            android:background="@drawable/bg_primary_button"
-            android:backgroundTint="@null"
-            android:text="PAY NOW"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <!-- Dynamic app icons are populated only from the server-approved, installed package list. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:layout_marginBottom="5dp">
+            android:layout_marginBottom="12dp">
+            <Button
+                android:id="@+id/wifiButton"
+                android:layout_width="0dp"
+                android:layout_height="62dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_status_panel"
+                android:backgroundTint="@null"
+                android:text="◉  Wi-Fi\nConnected  ›"
+                android:textAllCaps="false"
+                android:textColor="@color/signal_text"
+                android:textSize="12sp"
+                android:gravity="center" />
+            <Button
+                android:id="@+id/dataButton"
+                android:layout_width="0dp"
+                android:layout_height="62dp"
+                android:layout_weight="1"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_status_panel"
+                android:backgroundTint="@null"
+                android:text="▥  Mobile Data\nConnected  ›"
+                android:textAllCaps="false"
+                android:textColor="@color/signal_text"
+                android:textSize="12sp"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_status_panel">
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="48dp"
+                android:gravity="center"
+                android:text="▤"
+                android:textColor="@color/signal_accent"
+                android:textSize="34sp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="8dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Payment Status"
+                    android:textColor="@color/signal_text"
+                    android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/paymentStatusValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Checking"
+                    android:textColor="@color/signal_text"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <View
+                android:layout_width="1dp"
+                android:layout_height="64dp"
+                android:background="@color/signal_muted" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="14dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Device Status"
+                    android:textColor="@color/signal_text"
+                    android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/deviceStatusValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Checking"
+                    android:textColor="@color/signal_text"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="YOUR APPROVED APPS"
+                android:text="Your Approved Apps"
                 android:textColor="@color/signal_text"
-                android:textSize="13sp"
-                android:letterSpacing="0.04" />
+                android:textSize="16sp"
+                android:textStyle="bold" />
             <TextView
+                android:id="@+id/approvedAppsSeeAll"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Approved by Signal"
-                android:textColor="@color/signal_muted"
-                android:textSize="10sp" />
+                android:text="See all  ›"
+                android:textColor="@color/signal_accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
-
         <GridLayout
             android:id="@+id/approvedAppsGrid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:columnCount="4"
-            android:orientation="horizontal" />
-
+            android:columnCount="6"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp" />
         <TextView
             android:id="@+id/whitelistApps"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="15dp"
+            android:visibility="gone"
             android:text="Only apps approved for this device are shown."
             android:textColor="@color/signal_muted"
             android:textSize="10sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:layout_height="82dp"
             android:orientation="horizontal"
-            android:padding="14dp"
+            android:gravity="center_vertical"
+            android:paddingStart="13dp"
+            android:paddingEnd="12dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_status_panel">
             <TextView
+                android:layout_width="46dp"
+                android:layout_height="50dp"
+                android:gravity="center"
+                android:text="♧"
+                android:textColor="@color/signal_accent"
+                android:textSize="32sp" />
+            <View
+                android:layout_width="2dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="12dp"
+                android:background="@color/signal_accent" />
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Need help?\nWe're here to support you."
-                android:textColor="@color/signal_text"
-                android:textSize="13sp" />
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Need Help?"
+                    android:textColor="@color/signal_text"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="We are here to support you."
+                    android:textColor="@color/signal_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
             <Button
                 android:id="@+id/supportButton"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
-                android:backgroundTint="@color/signal_surface"
-                android:text="Contact support"
+                android:background="@drawable/bg_primary_button"
+                android:backgroundTint="@null"
+                android:minWidth="0dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Contact Support"
                 android:textAllCaps="false"
-                android:textColor="@color/signal_accent"
-                android:textSize="12sp" />
+                android:textColor="#FFFFFF"
+                android:textSize="11sp" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingTop="16dp"
-            android:paddingBottom="12dp"
-            android:text="SIGNAL ELECTRONICS"
-            android:textColor="@color/signal_muted"
-            android:textSize="9sp"
-            android:letterSpacing="0.12" />
-
-        <!-- Bottom navigation reuses existing, safe destinations. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingTop="8dp"
-            android:paddingBottom="4dp"
-            android:background="@drawable/bg_status_panel">
+            android:layout_marginBottom="7dp">
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/signal_accent" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="SIGNAL ELECTRONICS"
+                android:textColor="@color/signal_text"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.14" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/signal_accent" />
+        </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="70dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@drawable/bg_status_panel">
             <TextView
                 android:id="@+id/bottomHome"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="⌂\nHome"
                 android:textColor="@color/signal_accent"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
             <TextView
                 android:id="@+id/bottomPayments"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="▤\nPayments"
                 android:textColor="@color/signal_muted"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
             <TextView
                 android:id="@+id/bottomSupport"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="◉\nSupport"
+                android:text="♧\nSupport"
                 android:textColor="@color/signal_muted"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
             <TextView
                 android:id="@+id/bottomSettings"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="⚙\nSettings"
                 android:textColor="@color/signal_muted"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
+        <View
+            android:layout_width="104dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_status_pill" />
+
+        <TextView
+            android:id="@+id/deviceStateBadge"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone"
+            android:text="CHECKING" />
+        <TextView
+            android:id="@+id/statusMessage"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone"
+            android:text="Checking status" />
     </LinearLayout>
 </ScrollView>

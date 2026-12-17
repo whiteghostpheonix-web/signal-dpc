@@ -1,12 +1,12 @@
 <resources>
-    <color name="ic_launcher_background">#0A0A0A</color>
-    <color name="signal_bg">#F7F5F5</color>
+    <color name="ic_launcher_background">#090909</color>
+    <color name="signal_bg">#F7F6F8</color>
     <color name="signal_surface">#FFFFFF</color>
-    <color name="signal_text">#171313</color>
-    <color name="signal_muted">#71696B</color>
-    <color name="signal_accent">#D92732</color>
-    <color name="signal_panel_stroke">#1AD92732</color>
-    <color name="signal_hero_overlay">#55FFFFFF</color>
-    <color name="signal_hero_title">#171313</color>
-    <color name="signal_hero_subtitle">#3D3537</color>
+    <color name="signal_text">#171417</color>
+    <color name="signal_muted">#777177</color>
+    <color name="signal_accent">#D91425</color>
+    <color name="signal_panel_stroke">#1FD91425</color>
+    <color name="signal_hero_overlay">#10FFFFFF</color>
+    <color name="signal_hero_title">#171417</color>
+    <color name="signal_hero_subtitle">#494349</color>
 </resources>

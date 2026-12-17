@@ -119,6 +119,73 @@ object ApiClient {
         }.start()
     }
 
+    private fun authenticatedRequest(context: Context, url: String, imei: String, method: String, body: JSONObject? = null): Request? {
+        val token = DpcCredentialStore.load(context) ?: return null
+        val builder = Request.Builder().url(url)
+            .header("Authorization", "Bearer $token")
+            .header("X-Signal-Device", imei)
+        if (method == "GET") builder.get()
+        else builder.method(method, (body ?: JSONObject()).toString().toRequestBody(JSON))
+        return builder.build()
+    }
+
+    fun fetchRepaymentHistory(context: Context, imei: String, callback: (JSONObject?) -> Unit) {
+        Thread {
+            val result = try {
+                val request = authenticatedRequest(context, "${SignalApp.API_BASE}/api/device/schedule-history", imei, "GET")
+                    ?: return@Thread callback(null)
+                client.newCall(request).execute().use { response ->
+                    val payload = JSONObject(response.body?.string().orEmpty())
+                    if (response.isSuccessful) payload else {
+                        Log.w(TAG, "fetchRepaymentHistory -> HTTP ${response.code}")
+                        null
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "fetchRepaymentHistory failed", e)
+                null
+            }
+            callback(result)
+        }.start()
+    }
+
+    fun submitRepaymentChange(
+        context: Context,
+        imei: String,
+        frequency: String,
+        installmentCount: Int,
+        firstDueDate: String,
+        reason: String,
+        callback: (Boolean, String) -> Unit
+    ) {
+        Thread {
+            var success = false
+            var message = "Could not submit your request. Check your connection and try again."
+            try {
+                val body = JSONObject().apply {
+                    put("frequency", frequency)
+                    put("installment_count", installmentCount)
+                    put("first_due_date", firstDueDate)
+                    put("reason", reason)
+                }
+                val request = authenticatedRequest(context, "${SignalApp.API_BASE}/api/device/repayment-change-requests", imei, "POST", body)
+                    ?: return@Thread callback(false, "Device authentication is not ready. Reopen the app while connected.")
+                client.newCall(request).execute().use { response ->
+                    val payload = JSONObject(response.body?.string().orEmpty())
+                    success = response.isSuccessful && payload.optBoolean("ok", false)
+                    message = if (success) {
+                        "Your request has been sent to the administrator for review."
+                    } else {
+                        payload.optString("error").ifBlank { message }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "submitRepaymentChange failed", e)
+            }
+            callback(success, message)
+        }.start()
+    }
+
     fun heartbeat(context: Context, imei: String): Boolean {
         return try {
             val body = JSONObject().apply {
@@ -134,8 +201,18 @@ object ApiClient {
                 if (!response.isSuccessful) return@use false
                 val payload = JSONObject(response.body?.string().orEmpty())
                 val schedule = payload.optJSONArray("schedule")
-                val deviceStatus = payload.optString("device_status", "active")
+                val deviceStatus = payload.optString("device_status", "unknown")
+                // Persist the server's authorization on every successful authenticated heartbeat,
+                // even when the response has no schedule array. A missing field must fail closed.
                 val unlockAuthorized = payload.optBoolean("unlock_authorized", false)
+                val prefs = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
+                prefs.edit()
+                    .putString("cached_device_status", deviceStatus)
+                    .putBoolean("unlock_authorized", unlockAuthorized)
+                    .putLong("outstanding_balance_ugx", payload.optLong("outstanding_balance_ugx", 0L))
+                    .putString("next_due_date", payload.optString("next_due_date", ""))
+                    .putLong("next_due_amount_ugx", payload.optLong("next_due_amount_ugx", 0L))
+                    .apply()
                 if (schedule != null) {
                     ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
                     ScheduleEnforcer.enforceFromCache(context)

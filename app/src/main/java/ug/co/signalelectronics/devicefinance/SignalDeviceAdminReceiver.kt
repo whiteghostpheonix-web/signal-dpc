@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.UserManager
+import android.os.PersistableBundle
 import android.util.Log
 
 class SignalDeviceAdminReceiver : DeviceAdminReceiver() {
@@ -53,7 +54,7 @@ class SignalDeviceAdminReceiver : DeviceAdminReceiver() {
 
     private fun captureProvisioningExtras(context: Context, intent: Intent) {
         try {
-            val extras = intent.getBundleExtra("android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE")
+            val extras = intent.getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE) as? PersistableBundle
             if (extras != null) {
                 val editor = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE).edit()
                 for (key in extras.keySet()) {
