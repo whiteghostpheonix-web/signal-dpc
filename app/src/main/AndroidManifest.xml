@@ -40,6 +40,23 @@
         android:theme="@style/Theme.SignalDPC"
         tools:targetApi="34">
 
+        <!-- Android 12+ fully managed QR provisioning handlers. -->
+        <activity
+            android:name=".ProvisioningHandlerActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.SignalDPC">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.PROVISIONING_FINALIZATION" />
+            </intent-filter>
+        </activity>
+
         <!-- Main activity: shown to customer when device is locked -->
         <activity
             android:name=".MainActivity"
