@@ -206,13 +206,20 @@ object ApiClient {
                 // even when the response has no schedule array. A missing field must fail closed.
                 val unlockAuthorized = payload.optBoolean("unlock_authorized", false)
                 val prefs = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
-                prefs.edit()
+                val editor = prefs.edit()
                     .putString("cached_device_status", deviceStatus)
                     .putBoolean("unlock_authorized", unlockAuthorized)
-                    .putLong("outstanding_balance_ugx", payload.optLong("outstanding_balance_ugx", 0L))
-                    .putString("next_due_date", payload.optString("next_due_date", ""))
-                    .putLong("next_due_amount_ugx", payload.optLong("next_due_amount_ugx", 0L))
-                    .apply()
+                // Do not turn a missing finance field into a false zero balance.
+                if (payload.has("outstanding_balance_ugx") && !payload.isNull("outstanding_balance_ugx")) {
+                    editor.putLong("outstanding_balance_ugx", payload.optLong("outstanding_balance_ugx", -1L))
+                }
+                if (payload.has("next_due_date") && !payload.isNull("next_due_date")) {
+                    editor.putString("next_due_date", payload.optString("next_due_date", ""))
+                }
+                if (payload.has("next_due_amount_ugx") && !payload.isNull("next_due_amount_ugx")) {
+                    editor.putLong("next_due_amount_ugx", payload.optLong("next_due_amount_ugx", 0L))
+                }
+                editor.apply()
                 if (schedule != null) {
                     ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
                     ScheduleEnforcer.enforceFromCache(context)
