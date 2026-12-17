@@ -2,6 +2,8 @@ name: Build and publish signed Signal DPC release
 # Rebuild the signed production APK whenever the release workflow is intentionally updated.
 
 on:
+  push:
+    branches: [feature/customer-repayment-ui-v0.3.5-baseline-integrated]
   workflow_dispatch:
     inputs:
       publish_production:
