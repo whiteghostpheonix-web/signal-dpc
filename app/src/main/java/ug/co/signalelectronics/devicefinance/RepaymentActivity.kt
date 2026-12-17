@@ -1,6 +1,7 @@
 package ug.co.signalelectronics.devicefinance
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -28,6 +29,10 @@ class RepaymentActivity : AppCompatActivity() {
             Toast.makeText(this, "Device identity is not ready. Reopen the app.", Toast.LENGTH_LONG).show()
             finish()
             return
+        }
+
+        findViewById<Button>(R.id.repaymentPayNow).setOnClickListener {
+            startActivity(Intent(this, PaymentActivity::class.java).putExtra("imei", imei))
         }
 
         val frequency = findViewById<Spinner>(R.id.repaymentFrequency)
@@ -113,8 +118,18 @@ class RepaymentActivity : AppCompatActivity() {
         val paid = summary?.optLong("paid_ugx", 0L) ?: 0L
         val balance = summary?.optLong("balance_ugx", 0L) ?: 0L
         val total = summary?.optLong("total_amount_ugx", 0L) ?: 0L
-        findViewById<TextView>(R.id.repaymentSummary).text =
+        findViewById<TextView>(R.id.repaymentSummary).text = if (plan == null || payload.optJSONArray("schedules")?.length() == 0) {
+            "Your approved device payment plan has not been assigned yet. Please contact the retailer or administrator. Payments will appear here after the plan and instalment schedule are linked."
+        } else {
             "Total plan: ${formatUgx(total)}\nPaid so far: ${formatUgx(paid)}\nOutstanding: ${formatUgx(balance)}\n\nA schedule change never erases payments already received."
+        }
+        val payNow = findViewById<Button>(R.id.repaymentPayNow)
+        payNow.isEnabled = balance > 0L && plan != null
+        payNow.text = if (plan?.optInt("has_deposit", 0) == 1 && paid == 0L) {
+            "PAY INITIAL DEPOSIT"
+        } else {
+            "PAY NEXT INSTALMENT"
+        }
 
         val schedule = payload.optJSONArray("schedules")
         val scheduleLines = mutableListOf<String>()
@@ -131,6 +146,24 @@ class RepaymentActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.repaymentSchedule).text =
             scheduleLines.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
                 ?: "No instalment records are available yet."
+
+        val transactions = payload.optJSONArray("transactions")
+        val transactionLines = mutableListOf<String>()
+        if (transactions != null) {
+            for (i in 0 until transactions.length()) {
+                val row = transactions.optJSONObject(i) ?: continue
+                transactionLines.add(
+                    row.optString("created_at", row.optString("paid_at", "Date pending")) +
+                        "  •  " + formatUgx(row.optLong("amount_ugx", 0L)) +
+                        "\nStatus: " + row.optString("status", "unknown") +
+                        "  •  " + row.optString("provider", "RohoPay") +
+                        "\nReference: " + row.optString("reference", "Pending reference")
+                )
+            }
+        }
+        findViewById<TextView>(R.id.repaymentTransactions).text =
+            transactionLines.takeIf { it.isNotEmpty() }?.joinToString("\n\n────────────\n\n")
+                ?: "No payment attempts have been recorded yet."
 
         val requests = payload.optJSONArray("repayment_change_requests")
         val requestLines = mutableListOf<String>()
