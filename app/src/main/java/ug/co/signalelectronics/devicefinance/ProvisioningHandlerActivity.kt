@@ -34,9 +34,9 @@ class ProvisioningHandlerActivity : Activity() {
     }
 
     private fun handleProvisioningMode() {
-        captureAdminExtras(intent.getPersistableBundleExtra(
+        captureAdminExtras(intent.getParcelableExtra(
             DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE
-        ))
+        ) as? PersistableBundle)
 
         val allowed = intent.getIntegerArrayListExtra(
             DevicePolicyManager.EXTRA_PROVISIONING_ALLOWED_PROVISIONING_MODES
@@ -56,9 +56,9 @@ class ProvisioningHandlerActivity : Activity() {
     }
 
     private fun handlePolicyCompliance() {
-        captureAdminExtras(intent.getPersistableBundleExtra(
+        captureAdminExtras(intent.getParcelableExtra(
             DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE
-        ))
+        ) as? PersistableBundle)
 
         val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
         if (!dpm.isDeviceOwnerApp(packageName)) {
