@@ -53,7 +53,7 @@ class SignalDeviceAdminReceiver : DeviceAdminReceiver() {
 
     private fun captureProvisioningExtras(context: Context, intent: Intent) {
         try {
-            val extras = intent.getBundleExtra("android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE")
+            val extras = intent.getPersistableBundleExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE)
             if (extras != null) {
                 val editor = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE).edit()
                 for (key in extras.keySet()) {
