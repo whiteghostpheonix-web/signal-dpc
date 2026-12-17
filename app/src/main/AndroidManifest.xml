@@ -44,6 +44,7 @@
         <activity
             android:name=".ProvisioningHandlerActivity"
             android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.SignalDPC">
             <intent-filter>
