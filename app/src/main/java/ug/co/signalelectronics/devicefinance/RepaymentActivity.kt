@@ -1,6 +1,7 @@
 package ug.co.signalelectronics.devicefinance
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -119,6 +120,13 @@ class RepaymentActivity : AppCompatActivity() {
         val total = summary?.optLong("total_amount_ugx", 0L) ?: 0L
         findViewById<TextView>(R.id.repaymentSummary).text =
             "Total plan: ${formatUgx(total)}\nPaid so far: ${formatUgx(paid)}\nOutstanding: ${formatUgx(balance)}\n\nA schedule change never erases payments already received."
+        val payNow = findViewById<Button>(R.id.repaymentPayNow)
+        payNow.isEnabled = balance > 0L
+        payNow.text = if (plan?.optInt("has_deposit", 0) == 1 && paid == 0L) {
+            "PAY INITIAL DEPOSIT"
+        } else {
+            "PAY NEXT INSTALMENT"
+        }
 
         val schedule = payload.optJSONArray("schedules")
         val scheduleLines = mutableListOf<String>()
