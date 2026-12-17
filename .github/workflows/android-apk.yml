@@ -3,7 +3,7 @@ name: Build and publish signed Signal DPC release
 
 on:
   push:
-    branches: [feature/customer-repayment-ui-v0.3.5-baseline-integrated, main]
+    branches: [feature/customer-repayment-ui-v0.3.5-baseline-integrated]
   workflow_dispatch:
     inputs:
       publish_production:
@@ -104,7 +104,7 @@ jobs:
           retention-days: 30
 
       - name: Publish verified APK to production R2
-        if: inputs.publish_production == true || github.ref == 'refs/heads/main'
+        if: inputs.publish_production == true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
