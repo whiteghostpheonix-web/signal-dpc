@@ -1,11 +1,11 @@
 <resources>
-    <color name="signal_bg">#090909</color>
-    <color name="signal_surface">#211012</color>
+    <color name="signal_bg">#050505</color>
+    <color name="signal_surface">#151315</color>
     <color name="signal_text">#FFFFFF</color>
-    <color name="signal_muted">#B7AEB0</color>
-    <color name="signal_accent">#F04444</color>
-    <color name="signal_panel_stroke">#33F04444</color>
-    <color name="signal_hero_overlay">#99000000</color>
+    <color name="signal_muted">#B9B2B6</color>
+    <color name="signal_accent">#F01E2D</color>
+    <color name="signal_panel_stroke">#44F01E2D</color>
+    <color name="signal_hero_overlay">#33000000</color>
     <color name="signal_hero_title">#FFFFFF</color>
-    <color name="signal_hero_subtitle">#F1F1F1</color>
+    <color name="signal_hero_subtitle">#F4EFF1</color>
 </resources>
