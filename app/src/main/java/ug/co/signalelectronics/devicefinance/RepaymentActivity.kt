@@ -30,6 +30,10 @@ class RepaymentActivity : AppCompatActivity() {
             return
         }
 
+        findViewById<Button>(R.id.repaymentPayNow).setOnClickListener {
+            startActivity(Intent(this, PaymentActivity::class.java).putExtra("imei", imei))
+        }
+
         val frequency = findViewById<Spinner>(R.id.repaymentFrequency)
         frequency.adapter = ArrayAdapter(
             this,
@@ -131,6 +135,24 @@ class RepaymentActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.repaymentSchedule).text =
             scheduleLines.takeIf { it.isNotEmpty() }?.joinToString("\n\n")
                 ?: "No instalment records are available yet."
+
+        val transactions = payload.optJSONArray("transactions")
+        val transactionLines = mutableListOf<String>()
+        if (transactions != null) {
+            for (i in 0 until transactions.length()) {
+                val row = transactions.optJSONObject(i) ?: continue
+                transactionLines.add(
+                    row.optString("created_at", row.optString("paid_at", "Date pending")) +
+                        "  •  " + formatUgx(row.optLong("amount_ugx", 0L)) +
+                        "\nStatus: " + row.optString("status", "unknown") +
+                        "  •  " + row.optString("provider", "RohoPay") +
+                        "\nReference: " + row.optString("reference", "Pending reference")
+                )
+            }
+        }
+        findViewById<TextView>(R.id.repaymentTransactions).text =
+            transactionLines.takeIf { it.isNotEmpty() }?.joinToString("\n\n────────────\n\n")
+                ?: "No payment attempts have been recorded yet."
 
         val requests = payload.optJSONArray("repayment_change_requests")
         val requestLines = mutableListOf<String>()
