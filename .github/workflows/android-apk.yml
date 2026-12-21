@@ -122,7 +122,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || inputs.publish_production == true
         run: |
           set -euo pipefail
-          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.7.apk" -o "$RUNNER_TEMP/published-dpc.apk"
+          curl -fsSL "https://device-finance-api.whiteghostpheonix.workers.dev/download/apk/signal-dpc-v0.3.8.apk" -o "$RUNNER_TEMP/published-dpc.apk"
           EXPECTED="$(sha256sum app/build/outputs/apk/release/app-release.apk | awk '{print $1}')"
           ACTUAL="$(sha256sum "$RUNNER_TEMP/published-dpc.apk" | awk '{print $1}')"
           test "$EXPECTED" = "$ACTUAL"
