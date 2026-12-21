@@ -8,7 +8,9 @@ import android.os.Build
 import android.util.Log
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
@@ -18,10 +20,10 @@ class SignalApp : Application() {
         const val TAG = "SignalDPC"
         const val NOTIF_CHANNEL_ID = "device_status"
         const val API_BASE = "https://device-finance-api.whiteghostpheonix.workers.dev"
-
         const val WORK_ENFORCE = "signal_enforce_work"
         const val WORK_HEARTBEAT = "signal_device_heartbeat_work"
         const val WORK_UPDATE = "signal_dpc_update_work"
+        const val WORK_UPDATE_ON_START = "signal_dpc_update_check_on_start"
     }
 
     override fun onCreate() {
@@ -39,76 +41,61 @@ class SignalApp : Application() {
                 NOTIF_CHANNEL_ID,
                 getString(R.string.channel_name),
                 NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = getString(R.string.channel_desc)
-            }
+            ).apply { description = getString(R.string.channel_desc) }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(channel)
         }
     }
 
-    /**
-     * Keep the production device-activity record current while the kiosk is idle.
-     * WorkManager runs this only when Android reports a connected network.
-     */
     private fun scheduleHeartbeat() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
-
         val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
             .setConstraints(constraints)
             .build()
-
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            WORK_HEARTBEAT,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
+            WORK_HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP, request
         )
-
         Log.i(TAG, "Authenticated device heartbeat scheduled every 15 minutes when online")
     }
 
     /**
-     * Check for signed DPC releases whenever the device has network access.
-     * WorkManager persists this schedule across app restarts and reboots.
+     * Check for signed DPC releases at startup and every six hours.
+     * Both jobs wait for connectivity; WorkManager persists them across reboots.
      */
     private fun scheduleAutomaticUpdates() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
+        val workManager = WorkManager.getInstance(this)
 
-        val request = PeriodicWorkRequestBuilder<UpdateWorker>(6, TimeUnit.HOURS)
+        val startupCheck = OneTimeWorkRequestBuilder<UpdateWorker>()
             .setConstraints(constraints)
             .build()
-
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            WORK_UPDATE,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
+        workManager.enqueueUniqueWork(
+            WORK_UPDATE_ON_START, ExistingWorkPolicy.KEEP, startupCheck
         )
 
-        Log.i(TAG, "Automatic DPC update checks scheduled every 6 hours when online")
+        val periodicCheck = PeriodicWorkRequestBuilder<UpdateWorker>(6, TimeUnit.HOURS)
+            .setConstraints(constraints)
+            .build()
+        workManager.enqueueUniquePeriodicWork(
+            WORK_UPDATE, ExistingPeriodicWorkPolicy.UPDATE, periodicCheck
+        )
+        Log.i(TAG, "Automatic DPC update checks scheduled at startup and every 6 hours when online")
     }
 
     private fun scheduleEnforcement() {
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)  // runs offline too
+            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
             .build()
-
         val request = PeriodicWorkRequestBuilder<EnforceWorker>(
-            6, TimeUnit.HOURS,
-            15, TimeUnit.MINUTES  // flex
-        )
-            .setConstraints(constraints)
-            .build()
-
+            6, TimeUnit.HOURS, 15, TimeUnit.MINUTES
+        ).setConstraints(constraints).build()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            WORK_ENFORCE,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
+            WORK_ENFORCE, ExistingPeriodicWorkPolicy.KEEP, request
         )
-
         Log.i(TAG, "Enforcement work scheduled every 6 hours")
     }
 }
