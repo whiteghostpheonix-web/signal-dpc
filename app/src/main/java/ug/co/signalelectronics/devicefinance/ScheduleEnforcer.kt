@@ -101,6 +101,7 @@ object ScheduleEnforcer {
                     prefs.edit()
                         .putString("last_lock_state", "locked")
                         .putBoolean("was_locked", true)
+                        .putBoolean("lock_requires_sync", true)
                         .putString("last_lock_reason", if (tampered) "clock_tamper" else "schedule_overdue_local")
                         .apply()
 
@@ -114,7 +115,8 @@ object ScheduleEnforcer {
                     Log.w(TAG, "Locally enforced lock: $firstOverdueInfo")
                 }
 
-                !anyOverdue && currentlyLocked && serverStatus == "active" && unlockAuthorized && !tampered -> {
+                !anyOverdue && currentlyLocked && serverStatus == "active" && unlockAuthorized && !tampered &&
+                    !prefs.getBoolean("lock_requires_sync", false) -> {
                     if (isDeviceOwner) KioskController.exitFullKiosk(context)
                     prefs.edit()
                         .putString("last_lock_state", "active")
