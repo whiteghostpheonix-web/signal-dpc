@@ -227,7 +227,9 @@ object ApiClient {
                     )
                     // A fresh authenticated server response is the only way to clear
                     // a locally detected clock rollback warning.
-                    prefs.edit().remove("time_tamper_detected").apply()
+                    val syncEditor = prefs.edit().remove("time_tamper_detected")
+                    if (unlockAuthorized) syncEditor.putBoolean("lock_requires_sync", false)
+                    syncEditor.apply()
                     ScheduleEnforcer.enforceFromCache(context)
                 }
                 val allowedApps = payload.optJSONArray("allowed_apps")
