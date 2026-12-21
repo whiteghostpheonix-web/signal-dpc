@@ -87,6 +87,11 @@ object ScheduleEnforcer {
 
             val currentlyLocked = prefs.getString("last_lock_state", "unknown") == "locked" ||
                 prefs.getBoolean("was_locked", false)
+            // Existing locks from earlier DPC releases must also wait for a fresh
+            // authenticated policy before they can be cleared.
+            if (currentlyLocked && !prefs.contains("lock_requires_sync")) {
+                prefs.edit().putBoolean("lock_requires_sync", true).apply()
+            }
             val serverStatus = policy?.deviceStatus
                 ?: (prefs.getString("cached_device_status", "unknown") ?: "unknown")
             val unlockAuthorized = policy?.unlockAuthorized
