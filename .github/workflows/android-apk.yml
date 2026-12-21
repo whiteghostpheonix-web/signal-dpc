@@ -1,5 +1,5 @@
 name: Build and publish signed Signal DPC release
-# Rebuild the signed production APK whenever the release workflow is intentionally updated.
+# v0.3.8: build and verify the signed offline-policy enforcement release; publish only from main.
 
 on:
   push:
