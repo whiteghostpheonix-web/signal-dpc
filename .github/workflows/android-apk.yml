@@ -3,7 +3,7 @@ name: Build and publish signed Signal DPC release
 
 on:
   push:
-    branches: [main, feature/customer-repayment-ui-v0.3.5-baseline-integrated, fix/provisioning-and-dpc-payments-v036, feature/automatic-online-dpc-updates-v0.3.7]
+    branches: [main, feature/customer-repayment-ui-v0.3.5-baseline-integrated, fix/provisioning-and-dpc-payments-v036, feature/automatic-online-dpc-updates-v0.3.7, feature/offline-tamper-resistant-enforcement-v0.3.8]
   workflow_dispatch:
     inputs:
       publish_production:
@@ -89,14 +89,14 @@ jobs:
             exit 1
           fi
           BADGING="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -q "versionCode='34'"
-          echo "$BADGING" | grep -q "versionName='0.3.7'"
+          echo "$BADGING" | grep -q "versionCode='35'"
+          echo "$BADGING" | grep -q "versionName='0.3.8'"
           sha256sum "$APK" | tee "$APK.sha256"
 
       - name: Store verified release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: signal-dpc-v0.3.7-production-signed
+          name: signal-dpc-v0.3.8-production-signed
           path: |
             app/build/outputs/apk/release/app-release.apk
             app/build/outputs/apk/release/app-release.apk.sha256
@@ -113,7 +113,7 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN is not configured. Nothing was published."
             exit 1
           fi
-          curl --fail-with-body -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/0ac6749fbed6eaaf6565d84109154831/r2/buckets/signal-dpc-apk/objects/signal-dpc-v0.3.7.apk" \
+          curl --fail-with-body -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/0ac6749fbed6eaaf6565d84109154831/r2/buckets/signal-dpc-apk/objects/signal-dpc-v0.3.8.apk" \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @app/build/outputs/apk/release/app-release.apk
