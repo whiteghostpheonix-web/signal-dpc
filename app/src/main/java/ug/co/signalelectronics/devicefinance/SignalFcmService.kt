@@ -65,6 +65,7 @@ class SignalFcmService : FirebaseMessagingService() {
         getSharedPreferences("signal_dpc", MODE_PRIVATE)
             .edit()
             .putBoolean("was_locked", true)
+            .putBoolean("lock_requires_sync", true)
             .putString("last_lock_state", "locked")
             .putString("last_lock_reason", reason)
             .apply()
