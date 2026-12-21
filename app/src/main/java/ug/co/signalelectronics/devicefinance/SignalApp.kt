@@ -54,10 +54,17 @@ class SignalApp : Application() {
         val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
             .setConstraints(constraints)
             .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+        val workManager = WorkManager.getInstance(this)
+        workManager.enqueueUniquePeriodicWork(
             WORK_HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP, request
         )
-        Log.i(TAG, "Authenticated device heartbeat scheduled every 15 minutes when online")
+        val startup = OneTimeWorkRequestBuilder<HeartbeatWorker>()
+            .setConstraints(constraints)
+            .build()
+        workManager.enqueueUniqueWork(
+            "signal_heartbeat_on_start", ExistingWorkPolicy.KEEP, startup
+        )
+        Log.i(TAG, "Authenticated policy refresh scheduled at startup and every 15 minutes when online")
     }
 
     /**
