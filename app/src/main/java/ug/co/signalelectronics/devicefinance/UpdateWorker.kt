@@ -16,7 +16,7 @@ class UpdateWorker(
 
     override fun doWork(): Result {
         return try {
-            UpdateChecker.checkAndUpdateNow(applicationContext)
+            UpdateChecker.checkAndUpdate(applicationContext)
             Result.success()
         } catch (error: Exception) {
             Log.e("SignalDPC.UpdateWorker", "Automatic update check failed", error)
