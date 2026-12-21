@@ -63,7 +63,12 @@ class SignalFcmService : FirebaseMessagingService() {
     private fun handleLock(reason: String, commandId: Int?) {
         // Persist lock state so BootReceiver can re-apply after reboot
         getSharedPreferences("signal_dpc", MODE_PRIVATE)
-            .edit().putBoolean("was_locked", true).apply()
+            .edit()
+            .putBoolean("was_locked", true)
+            .putBoolean("lock_requires_sync", true)
+            .putString("last_lock_state", "locked")
+            .putString("last_lock_reason", reason)
+            .apply()
 
         KeepAliveService.stop(this)
 
@@ -89,19 +94,25 @@ class SignalFcmService : FirebaseMessagingService() {
     }
 
     private fun handleUnlock(reason: String, commandId: Int?) {
-        getSharedPreferences("signal_dpc", MODE_PRIVATE)
-            .edit().putBoolean("was_locked", false).apply()
-
-        KioskController.exitFullKiosk(this)
-        KeepAliveService.start(this)
-
-        val intent = Intent(this, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("locked", false)
-            putExtra("reason", reason)
+        // A push payload alone must never unlock a financed device. Refresh the
+        // authenticated finance policy and let ScheduleEnforcer decide.
+        val imei = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+            .getString("imei", "").orEmpty()
+        if (imei.isBlank()) {
+            Log.w(TAG, "UNLOCK ignored: enrolled device identity is unavailable")
+            return
         }
-        startActivity(intent)
-
-        commandId?.let { Thread { ApiClient.acknowledgeCommand(this@SignalFcmService, getSharedPreferences("signal_dpc", MODE_PRIVATE).getString("imei", "") ?: "", it) }.start() }
+        Thread {
+            val refreshed = ApiClient.heartbeat(this@SignalFcmService, imei)
+            if (refreshed) {
+                ScheduleEnforcer.enforceFromCache(this@SignalFcmService)
+                val stillLocked = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+                    .getBoolean("was_locked", false)
+                if (!stillLocked) KeepAliveService.start(this@SignalFcmService)
+                commandId?.let { ApiClient.acknowledgeCommand(this@SignalFcmService, imei, it) }
+            } else {
+                Log.w(TAG, "UNLOCK held: authenticated policy refresh failed")
+            }
+        }.start()
     }
 }

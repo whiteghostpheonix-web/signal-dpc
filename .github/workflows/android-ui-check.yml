@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - feature/customer-repayment-ui-v0.3.5
-      - feature/customer-repayment-ui-v0.3.5-baseline-integrated
+      - feature/customer-repayment-ui-v0.3.5-baseline-integrated\n      - feature/offline-tamper-resistant-enforcement-v0.3.8
     paths:
       - 'app/**'
       - '.github/workflows/android-ui-check.yml'

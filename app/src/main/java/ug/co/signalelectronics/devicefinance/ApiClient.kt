@@ -220,8 +220,16 @@ object ApiClient {
                     editor.putLong("next_due_amount_ugx", payload.optLong("next_due_amount_ugx", 0L))
                 }
                 editor.apply()
-                if (schedule != null) {
-                    ScheduleEnforcer.cacheSchedule(context, schedule.toString(), deviceStatus, unlockAuthorized)
+                val trustedServerTime = payload.optLong("ts", 0L)
+                if (schedule != null && trustedServerTime > 0L) {
+                    ScheduleEnforcer.cacheSchedule(
+                        context, schedule.toString(), deviceStatus, unlockAuthorized, trustedServerTime
+                    )
+                    // A fresh authenticated server response is the only way to clear
+                    // a locally detected clock rollback warning.
+                    val syncEditor = prefs.edit().remove("time_tamper_detected")
+                    if (unlockAuthorized) syncEditor.putBoolean("lock_requires_sync", false)
+                    syncEditor.apply()
                     ScheduleEnforcer.enforceFromCache(context)
                 }
                 val allowedApps = payload.optJSONArray("allowed_apps")

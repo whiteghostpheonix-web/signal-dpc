@@ -54,10 +54,17 @@ class SignalApp : Application() {
         val request = PeriodicWorkRequestBuilder<HeartbeatWorker>(15, TimeUnit.MINUTES)
             .setConstraints(constraints)
             .build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+        val workManager = WorkManager.getInstance(this)
+        workManager.enqueueUniquePeriodicWork(
             WORK_HEARTBEAT, ExistingPeriodicWorkPolicy.KEEP, request
         )
-        Log.i(TAG, "Authenticated device heartbeat scheduled every 15 minutes when online")
+        val startup = OneTimeWorkRequestBuilder<HeartbeatWorker>()
+            .setConstraints(constraints)
+            .build()
+        workManager.enqueueUniqueWork(
+            "signal_heartbeat_on_start", ExistingWorkPolicy.KEEP, startup
+        )
+        Log.i(TAG, "Authenticated policy refresh scheduled at startup and every 15 minutes when online")
     }
 
     /**
@@ -90,12 +97,21 @@ class SignalApp : Application() {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
             .build()
-        val request = PeriodicWorkRequestBuilder<EnforceWorker>(
-            6, TimeUnit.HOURS, 15, TimeUnit.MINUTES
-        ).setConstraints(constraints).build()
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            WORK_ENFORCE, ExistingPeriodicWorkPolicy.KEEP, request
+        val workManager = WorkManager.getInstance(this)
+        val startup = OneTimeWorkRequestBuilder<EnforceWorker>()
+            .setConstraints(constraints)
+            .build()
+        workManager.enqueueUniqueWork(
+            "signal_enforce_on_start", ExistingWorkPolicy.KEEP, startup
         )
-        Log.i(TAG, "Enforcement work scheduled every 6 hours")
+        val request = PeriodicWorkRequestBuilder<EnforceWorker>(
+            15, TimeUnit.MINUTES
+        ).setConstraints(constraints).build()
+        workManager.enqueueUniquePeriodicWork(
+            WORK_ENFORCE, ExistingPeriodicWorkPolicy.UPDATE, request
+        )
+        // Enforce cached policy immediately; this path does not need connectivity.
+        ScheduleEnforcer.enforceFromCache(this)
+        Log.i(TAG, "Offline enforcement scheduled at startup and every 15 minutes")
     }
 }
