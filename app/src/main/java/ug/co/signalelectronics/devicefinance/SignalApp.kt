@@ -21,6 +21,7 @@ class SignalApp : Application() {
 
         const val WORK_ENFORCE = "signal_enforce_work"
         const val WORK_HEARTBEAT = "signal_device_heartbeat_work"
+        const val WORK_UPDATE = "signal_dpc_update_work"
     }
 
     override fun onCreate() {
@@ -29,6 +30,7 @@ class SignalApp : Application() {
         createNotificationChannel()
         scheduleEnforcement()
         scheduleHeartbeat()
+        scheduleAutomaticUpdates()
     }
 
     private fun createNotificationChannel() {
@@ -65,6 +67,28 @@ class SignalApp : Application() {
         )
 
         Log.i(TAG, "Authenticated device heartbeat scheduled every 15 minutes when online")
+    }
+
+    /**
+     * Check for signed DPC releases whenever the device has network access.
+     * WorkManager persists this schedule across app restarts and reboots.
+     */
+    private fun scheduleAutomaticUpdates() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val request = PeriodicWorkRequestBuilder<UpdateWorker>(6, TimeUnit.HOURS)
+            .setConstraints(constraints)
+            .build()
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            WORK_UPDATE,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            request
+        )
+
+        Log.i(TAG, "Automatic DPC update checks scheduled every 6 hours when online")
     }
 
     private fun scheduleEnforcement() {
