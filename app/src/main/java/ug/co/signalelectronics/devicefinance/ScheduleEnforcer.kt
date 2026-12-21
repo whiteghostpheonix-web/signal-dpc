@@ -44,7 +44,8 @@ object ScheduleEnforcer {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val policy = OfflinePolicyStore.load(context)
         val legacySchedule = prefs.getString(KEY_SCHEDULE, null)
-        val scheduleJson = policy?.schedule ?: legacySchedule
+        val corruptPolicy = OfflinePolicyStore.hasStoredPolicy(context) && policy == null
+        val scheduleJson = policy?.schedule ?: legacySchedule ?: if (corruptPolicy) "[]" else null
 
         if (scheduleJson.isNullOrEmpty()) {
             Log.i(TAG, "No cached schedule — no schedule-based action")
@@ -57,7 +58,7 @@ object ScheduleEnforcer {
             val now = trusted?.millis ?: System.currentTimeMillis()
             val today = Instant.ofEpochMilli(now).atZone(FINANCE_ZONE).toLocalDate()
             val tampered = trusted?.tampered == true ||
-                (OfflinePolicyStore.hasStoredPolicy(context) && policy == null) ||
+                corruptPolicy ||
                 prefs.getBoolean("time_tamper_detected", false)
             val fmt = DateTimeFormatter.ISO_LOCAL_DATE
 
