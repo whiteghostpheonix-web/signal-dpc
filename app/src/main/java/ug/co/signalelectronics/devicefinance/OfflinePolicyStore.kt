@@ -55,19 +55,17 @@ object OfflinePolicyStore {
         return generator.generateKey()
     }
 
-    private fun encrypt(plain: String) {
+    private fun encrypt(context: Context, plain: String) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
         val encrypted = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         // Commit ciphertext and IV together so a partial write is never accepted as a policy.
-        val ok = appContext!!.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        val ok = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(IV_KEY, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
             .putString(CIPHER_KEY, Base64.encodeToString(encrypted, Base64.NO_WRAP))
             .commit()
         check(ok) { "Could not persist offline policy" }
     }
-
-    @Volatile private var appContext: Context? = null
 
     fun save(
         context: Context,
@@ -78,7 +76,6 @@ object OfflinePolicyStore {
     ) {
         require(serverTimeMillis > 0L) { "Authenticated server time is required" }
         JSONArray(scheduleJson)
-        appContext = context.applicationContext
         val boot = bootCount(context)
         val wall = System.currentTimeMillis()
         val policy = JSONObject().apply {
@@ -91,11 +88,10 @@ object OfflinePolicyStore {
             put("last_wall_ms", wall)
             put("time_tampered", false)
         }
-        encrypt(policy.toString())
+        encrypt(context, policy.toString())
     }
 
     fun load(context: Context): Policy? {
-        appContext = context.applicationContext
         return try {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val iv = prefs.getString(IV_KEY, null) ?: return null
@@ -144,7 +140,7 @@ object OfflinePolicyStore {
             put("last_wall_ms", maxOf(wall, policy.lastWallMillis, trusted))
             put("time_tampered", policy.timeTampered || rollback)
         }
-        try { encrypt(updated.toString()) } catch (_: Exception) { /* Retain prior authenticated policy; enforcement still uses it. */ }
+        try { encrypt(context, updated.toString()) } catch (_: Exception) { /* Retain prior authenticated policy; enforcement still uses it. */ }
         return TrustedTime(trusted, policy.timeTampered || rollback)
     }
 
@@ -163,7 +159,7 @@ object OfflinePolicyStore {
             put("last_wall_ms", maxOf(wall, trusted, policy.lastWallMillis))
             put("time_tampered", false)
         }
-        try { encrypt(json.toString()) } catch (_: Exception) { }
+        try { encrypt(context, json.toString()) } catch (_: Exception) { }
     }
 
     private fun bootCount(context: Context): Int =
