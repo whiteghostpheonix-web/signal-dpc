@@ -106,6 +106,9 @@ class SignalFcmService : FirebaseMessagingService() {
             val refreshed = ApiClient.heartbeat(this@SignalFcmService, imei)
             if (refreshed) {
                 ScheduleEnforcer.enforceFromCache(this@SignalFcmService)
+                val stillLocked = getSharedPreferences("signal_dpc", MODE_PRIVATE)
+                    .getBoolean("was_locked", false)
+                if (!stillLocked) KeepAliveService.start(this@SignalFcmService)
                 commandId?.let { ApiClient.acknowledgeCommand(this@SignalFcmService, imei, it) }
             } else {
                 Log.w(TAG, "UNLOCK held: authenticated policy refresh failed")
