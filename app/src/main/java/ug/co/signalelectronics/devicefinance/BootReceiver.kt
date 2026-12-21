@@ -13,6 +13,10 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.i(TAG, "Boot received: ${intent.action}")
 
+        // Re-evaluate the encrypted cached payment policy before normal app use.
+        // This is entirely local and does not wait for a heartbeat.
+        ScheduleEnforcer.enforceFromCache(context)
+
         // If device was locked before reboot, re-apply full kiosk + lock
         val wasLocked = context.getSharedPreferences("signal_dpc", Context.MODE_PRIVATE)
             .getBoolean("was_locked", false)
