@@ -5,21 +5,16 @@ import android.util.Log
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 
-/**
- * Runs the authenticated release-metadata/checksum/package-identity update
- * flow on WorkManager's background thread, only when network is connected.
- */
+/** Checks and installs a verified DPC release on WorkManager's background thread. */
 class UpdateWorker(
     appContext: Context,
     params: WorkerParameters
 ) : Worker(appContext, params) {
-
     override fun doWork(): Result {
-        return try {
-            UpdateChecker.checkAndUpdate(applicationContext)
+        return if (UpdateChecker.checkAndUpdateNow(applicationContext)) {
             Result.success()
-        } catch (error: Exception) {
-            Log.e("SignalDPC.UpdateWorker", "Automatic update check failed", error)
+        } else {
+            Log.w("SignalDPC.UpdateWorker", "Update check failed; WorkManager will retry")
             Result.retry()
         }
     }
