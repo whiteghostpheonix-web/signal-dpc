@@ -56,7 +56,9 @@ object ScheduleEnforcer {
             val trusted = policy?.let { OfflinePolicyStore.trustedNow(context, it) }
             val now = trusted?.millis ?: System.currentTimeMillis()
             val today = Instant.ofEpochMilli(now).atZone(FINANCE_ZONE).toLocalDate()
-            val tampered = trusted?.tampered == true || prefs.getBoolean("time_tamper_detected", false)
+            val tampered = trusted?.tampered == true ||
+                (OfflinePolicyStore.hasStoredPolicy(context) && policy == null) ||
+                prefs.getBoolean("time_tamper_detected", false)
             val fmt = DateTimeFormatter.ISO_LOCAL_DATE
 
             var anyOverdue = tampered
