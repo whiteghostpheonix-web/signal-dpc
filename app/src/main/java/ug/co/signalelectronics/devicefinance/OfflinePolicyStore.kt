@@ -91,6 +91,11 @@ object OfflinePolicyStore {
         encrypt(context, policy.toString())
     }
 
+    fun hasStoredPolicy(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return prefs.contains(IV_KEY) || prefs.contains(CIPHER_KEY)
+    }
+
     fun load(context: Context): Policy? {
         return try {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
