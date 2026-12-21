@@ -4,24 +4,29 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import org.json.JSONArray
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 object ScheduleEnforcer {
     private const val TAG = "SignalDPC.Enforcer"
     private const val PREFS = "signal_dpc"
     private const val KEY_SCHEDULE = "cached_schedule"
-    private const val KEY_LAST_CHECK = "last_enforce_check"
+    private val FINANCE_ZONE: ZoneId = ZoneId.of("Africa/Kampala")
 
     /**
-     * Store the schedule from the heartbeat response.
+     * Store the authenticated server schedule in Android Keystore-encrypted storage.
+     * The old SharedPreferences copy is retained only for one-time v0.3.7 migration.
      */
     fun cacheSchedule(
         context: Context,
         scheduleJson: String,
         deviceStatus: String,
-        unlockAuthorized: Boolean = false
+        unlockAuthorized: Boolean = false,
+        serverTimeMillis: Long
     ) {
+        OfflinePolicyStore.save(context, scheduleJson, deviceStatus, unlockAuthorized, serverTimeMillis)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SCHEDULE, scheduleJson)
@@ -31,84 +36,91 @@ object ScheduleEnforcer {
     }
 
     /**
-     * Called on every app open, every heartbeat response, and by WorkManager.
-     * Decides whether the device should be locked based on the cached schedule
-     * and the device's local date.
-     *
-     * NO INTERNET REQUIRED.
+     * Runs locally on app start, after boot, and periodically without network.
+     * Trusted time is server time advanced by Android's monotonic clock. A backwards
+     * wall-clock change or corrupted encrypted policy causes fail-closed locking.
      */
     fun enforceFromCache(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val scheduleJson = prefs.getString(KEY_SCHEDULE, null)
+        val policy = OfflinePolicyStore.load(context)
+        val legacySchedule = prefs.getString(KEY_SCHEDULE, null)
+        val scheduleJson = policy?.schedule ?: legacySchedule
 
         if (scheduleJson.isNullOrEmpty()) {
-            Log.i(TAG, "No cached schedule — nothing to enforce")
+            Log.i(TAG, "No cached schedule — no schedule-based action")
             return
         }
 
         try {
             val schedule = JSONArray(scheduleJson)
-            val today = LocalDate.now()
+            val trusted = policy?.let { OfflinePolicyStore.trustedNow(context, it) }
+            val now = trusted?.millis ?: System.currentTimeMillis()
+            val today = Instant.ofEpochMilli(now).atZone(FINANCE_ZONE).toLocalDate()
+            val tampered = trusted?.tampered == true || prefs.getBoolean("time_tamper_detected", false)
             val fmt = DateTimeFormatter.ISO_LOCAL_DATE
 
-            var anyOverdue = false
-            var firstOverdueInfo = ""
+            var anyOverdue = tampered
+            var firstOverdueInfo = if (tampered) "Device clock rollback detected; online verification required" else ""
 
             for (i in 0 until schedule.length()) {
                 val item = schedule.getJSONObject(i)
-                val status = item.optString("status", "pending")
-                if (status == "paid") continue
+                val status = item.optString("status", "pending").lowercase()
+                if (status == "paid" || status == "superseded") continue
 
                 val dueDateStr = item.optString("due_date", "")
                 if (dueDateStr.isEmpty()) continue
 
                 val dueDate = LocalDate.parse(dueDateStr, fmt)
-                val graceDays = item.optInt("grace_days", 3)
+                val graceDays = item.optInt("grace_days", 3).coerceIn(0, 60)
                 val lockDate = dueDate.plusDays(graceDays.toLong())
 
-                if (today.isAfter(lockDate) || today.isEqual(lockDate)) {
+                if (!today.isBefore(lockDate)) {
                     anyOverdue = true
                     val installNum = item.optInt("installment_number", 0)
-                    val amount = item.optLong("amount_due_ugx", 0)
-                    firstOverdueInfo = "Installment #$installNum overdue since $dueDateStr"
+                    firstOverdueInfo = "Installment #$installNum passed its grace period"
                     break
                 }
             }
 
-            val currentlyLocked = prefs.getString("last_lock_state", "unknown") == "locked"
-            val serverStatus = prefs.getString("cached_device_status", "unknown") ?: "unknown"
-            val unlockAuthorized = prefs.getBoolean("unlock_authorized", false)
+            val currentlyLocked = prefs.getString("last_lock_state", "unknown") == "locked" ||
+                prefs.getBoolean("was_locked", false)
+            val serverStatus = policy?.deviceStatus
+                ?: (prefs.getString("cached_device_status", "unknown") ?: "unknown")
+            val unlockAuthorized = policy?.unlockAuthorized
+                ?: prefs.getBoolean("unlock_authorized", false)
             val isDeviceOwner = KioskController.isDeviceOwner(context)
 
-            Log.i(TAG, "enforceFromCache: anyOverdue=$anyOverdue currentlyLocked=$currentlyLocked serverStatus=$serverStatus unlockAuthorized=$unlockAuthorized isDeviceOwner=$isDeviceOwner")
+            Log.i(TAG, "offline enforce: overdue=$anyOverdue locked=$currentlyLocked status=$serverStatus unlockAuthorized=$unlockAuthorized deviceOwner=$isDeviceOwner tampered=$tampered")
 
             when {
                 anyOverdue && !currentlyLocked -> {
-                    // Self-lock: no server call needed
                     if (isDeviceOwner) {
                         KioskController.enterFullKiosk(context)
                         DeviceController.lockDevice(context)
                     }
-                    prefs.edit().putString("last_lock_state", "locked").putBoolean("was_locked", true).apply()
+                    prefs.edit()
+                        .putString("last_lock_state", "locked")
+                        .putBoolean("was_locked", true)
+                        .putString("last_lock_reason", if (tampered) "clock_tamper" else "schedule_overdue_local")
+                        .apply()
 
                     val intent = Intent(context, MainActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
                         putExtra("locked", true)
-                        putExtra("reason", "schedule_overdue_local")
+                        putExtra("reason", if (tampered) "clock_tamper" else "schedule_overdue_local")
                         putExtra("overdue_info", firstOverdueInfo)
                     }
                     context.startActivity(intent)
-
-                    Log.i(TAG, "Self-locked: $firstOverdueInfo")
+                    Log.w(TAG, "Locally enforced lock: $firstOverdueInfo")
                 }
 
-                !anyOverdue && currentlyLocked && serverStatus == "active" && unlockAuthorized -> {
-                    // Cached dates alone never authorize an unlock. The last authenticated
-                    // heartbeat must explicitly confirm active status and unlock permission.
-                    if (isDeviceOwner) {
-                        KioskController.exitFullKiosk(context)
-                    }
-                    prefs.edit().putString("last_lock_state", "active").putBoolean("was_locked", false).apply()
+                !anyOverdue && currentlyLocked && serverStatus == "active" && unlockAuthorized && !tampered -> {
+                    if (isDeviceOwner) KioskController.exitFullKiosk(context)
+                    prefs.edit()
+                        .putString("last_lock_state", "active")
+                        .putBoolean("was_locked", false)
+                        .remove("last_lock_reason")
+                        .apply()
 
                     val intent = Intent(context, MainActivity::class.java).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -116,14 +128,13 @@ object ScheduleEnforcer {
                         putExtra("reason", "schedule_cleared_local")
                     }
                     context.startActivity(intent)
-
-                    Log.i(TAG, "Self-unlocked: schedule clear")
+                    Log.i(TAG, "Unlocked only after authenticated policy authorisation")
                 }
             }
 
-            prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+            prefs.edit().putLong("last_enforce_check", now).apply()
         } catch (e: Exception) {
-            Log.e(TAG, "enforceFromCache failed", e)
+            Log.e(TAG, "enforceFromCache failed; preserving existing lock state", e)
         }
     }
 }
